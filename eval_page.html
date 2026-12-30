@@ -1,0 +1,148 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>%%MODEL%% · test report</title>
+<!-- template for eval.py: it writes eval_report.html from this, with the results where %%DATA%% is -->
+<style>
+:root{color-scheme:dark;--bg:#232323;--ink:#ece9e0;--dim:#8a877f;--line:#3a3936;--panel:#2a2a29;
+  --lv-0:#1b64be;--lv-1:#338ced;--lv-2:#9dc8f7;--lv-3:#e3b341;--lv-4:#d8703a;--good:#0aac23;--bad:#eb6263}
+@media (prefers-color-scheme:light){:root{color-scheme:light;--bg:#efede6;--ink:#232323;--dim:#69665f;--line:#d6d3ca;--panel:#e7e4dc;
+  --lv-0:#519ced;--lv-1:#2370cd;--lv-2:#0f4a96;--lv-3:#a86a00;--lv-4:#b0410e;--good:#006c10;--bad:#c22f30}}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 ui-monospace,"SF Mono",Menlo,monospace;padding:40px 24px}
+.page{max-width:920px;margin:auto}
+h1{font-size:1.4rem;font-weight:400}
+h2{font-size:1rem;font-weight:400;margin:44px 0 14px}
+.sub,.note{color:var(--dim);font-size:.85rem}
+.sub{margin-top:6px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:28px}
+.tile{background:var(--panel);padding:16px}
+.tile .label{color:var(--dim);font-size:.85rem}
+.tile .big{font-size:2.2rem;line-height:1.2;margin:6px 0 2px}
+.tile .small{color:var(--dim);font-size:.8rem}
+.legend{display:flex;gap:18px;color:var(--dim);font-size:.85rem;margin-bottom:8px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:2px;display:inline-block}
+.chart{position:relative}
+svg{width:100%;height:auto;display:block;overflow:visible}
+svg text{fill:var(--dim);font:12px ui-monospace,"SF Mono",Menlo,monospace}
+svg .grid{stroke:var(--line);stroke-width:1}
+svg .base{stroke:var(--dim);stroke-width:1}
+svg .hit{fill:transparent;cursor:default}
+svg .hit:hover + .bar,svg .bar.on{opacity:.8}
+#tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 10px;font-size:.8rem;white-space:nowrap;display:none;transform:translate(-50%,-110%)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:400}
+.ok,.no{white-space:nowrap}
+.ok b{color:var(--good);font-weight:400}
+.no b{color:var(--bad);font-weight:400}
+details summary{cursor:pointer;color:var(--dim);font-size:.85rem;margin-top:4px;width:fit-content}
+details summary:hover{color:var(--ink)}
+.ans{margin:8px 0 4px;border-left:1px solid var(--line);padding-left:12px}
+.ans div{color:var(--dim);font-size:.8rem}
+.ans pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:.85rem;margin:2px 0 10px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+</style>
+<div class="page">
+  <h1>%%MODEL%% · test report</h1>
+  <p class="sub" id="sub"></p>
+  <div class="tiles" id="tiles"></div>
+
+  <h2 id="by">how good plm's answers are, by thinking level</h2>
+  <div class="legend" id="legend"></div>
+  <div class="chart"><svg id="chart" viewBox="0 0 720 300" role="img" aria-labelledby="chartDesc"><desc id="chartDesc">Average score in each category, for each column. The same numbers are in the table below.</desc></svg><div id="tip"></div></div>
+  <table id="summary" style="margin-top:18px"></table>
+
+  <h2>every question</h2>
+  <p class="note">each question is asked 8 times and the scores are averaged. python: 10% for code that runs, 10% for having the function, 80% for the share of checks it passes; it runs in a separate, time-limited process, and risky code is never run. web: the share of the right parts. knowledge, math, logic and reading: how many of the 8 tries mention the right answer, so a ramble that contains it still counts. instructions: how closely they were followed. chat: real english words, not repeated, not too long; that only checks if it reads like english, not if it makes sense. the answer shown is the one closest to the average.</p>
+  <div id="questions"></div>
+</div>
+<script type="application/json" id="data">%%DATA%%</script>
+<script>
+const D=JSON.parse(document.getElementById("data").textContent);
+const KINDS=D.kinds||[["python","python","tests passed"],["web","html, css & js","had the right parts"],["knowledge","knowledge","right answers"],["chat","chat","read like english"]];
+const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
+const rows=k=>D.results.filter(r=>r.kind===k);
+const mean=(rs,lv)=>rs.reduce((a,r)=>a+r.levels[lv].score,0)/rs.length*100;
+const passed=(k,lv)=>mean(rows(k),lv);   // average score, 0 to 100
+const show=v=>v.toFixed(2)+"%";
+const T_=D.compare?"":"thinking ";   // columns are models when comparing, thinking levels otherwise
+
+document.getElementById("sub").textContent=
+  D.compare?`${D.results.length} questions each · thinking off · made ${D.date}`:`training step ${D.step} · ${D.results.length} questions · thinking: ${D.levels.join(", ")} · tested ${D.date} · took ${Math.max(1,Math.round(D.seconds/60))} min`;
+
+// headline tiles: each model's total when comparing, otherwise each category's best thinking level
+if(D.compare)for(const m of D.levels){
+  const n=D.results.length;
+  document.getElementById("tiles").append(el("div",{className:"tile"},el("div",{className:"label",textContent:m}),
+    el("div",{className:"big",textContent:show(mean(D.results,m))}),el("div",{className:"small",textContent:`average of ${n} questions`})));
+}else for(const[k,name,what]of KINDS){
+  const n=rows(k).length;if(!n)continue;
+  const best=D.levels.reduce((a,b)=>passed(k,b)>passed(k,a)?b:a);
+  document.getElementById("tiles").append(el("div",{className:"tile"},
+    el("div",{className:"label",textContent:name}),
+    el("div",{className:"big",textContent:show(passed(k,best))}),
+    el("div",{className:"small",textContent:`${n} questions · ${what} · best with thinking ${best}`})));
+}
+
+if(D.compare)document.getElementById("by").textContent="how good each one's answers are";
+
+// legend
+D.levels.forEach((lv,i)=>{const s=el("span");const sw=el("i");sw.style.background=`var(--lv-${i})`;s.append(sw,T_+lv);document.getElementById("legend").append(s)});
+
+// grouped column chart
+const svg=document.getElementById("chart"),NS="http://www.w3.org/2000/svg",tip=document.getElementById("tip");
+const W=720,H=300,L=44,B=34,T=10,plotH=H-B-T,kinds=KINDS.filter(([k])=>rows(k).length);
+const mk=(tag,a)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);return e};
+const y=v=>T+plotH*(1-v/100);
+for(const v of[0,25,50,75,100]){
+  svg.append(mk("line",{x1:L,x2:W,y1:y(v),y2:y(v),class:v?"grid":"base"}));
+  const t=mk("text",{x:L-8,y:y(v)+4,"text-anchor":"end"});t.textContent=v+"%";svg.append(t);
+}
+const groupW=(W-L)/kinds.length,barW=Math.min(40,(groupW-40)/D.levels.length-2);
+kinds.forEach(([k,name],g)=>{
+  const n=rows(k).length,x0=L+g*groupW+(groupW-(barW+2)*D.levels.length+2)/2;
+  D.levels.forEach((lv,i)=>{
+    const v=passed(k,lv),x=x0+i*(barW+2),top=y(v),r=Math.min(4,(y(0)-top)/2);
+    const hit=mk("rect",{x:x-1,y:T,width:barW+2,height:plotH,class:"hit"});
+    svg.append(hit);
+    if(v>0)svg.append(mk("path",{class:"bar",fill:`var(--lv-${i})`,   // rounded top, flat on the baseline
+      d:`M${x},${y(0)}V${top+r}Q${x},${top} ${x+r},${top}H${x+barW-r}Q${x+barW},${top} ${x+barW},${top+r}V${y(0)}Z`}));
+    hit.addEventListener("mousemove",e=>{
+      const box=svg.getBoundingClientRect();
+      tip.textContent=`${name} · ${T_}${lv}: ${show(v)} over ${n} questions`;tip.style.display="block";
+      tip.style.left=(e.clientX-box.left)+"px";tip.style.top=(e.clientY-box.top)+"px";
+    });
+    hit.addEventListener("mouseleave",()=>{tip.style.display="none"});
+  });
+  const t=mk("text",{x:L+g*groupW+groupW/2,y:H-10,"text-anchor":"middle"});t.textContent=k;svg.append(t);   // the short name, so labels never overlap
+});
+
+// the same numbers as a table
+const sum=document.getElementById("summary");
+sum.append(el("tr",{},el("th",{textContent:"category"}),...D.levels.map(lv=>el("th",{textContent:T_+lv}))));
+for(const[k,name]of kinds){
+  const n=rows(k).length;
+  sum.append(el("tr",{},el("td",{textContent:name}),...D.levels.map(lv=>el("td",{textContent:show(passed(k,lv))}))));
+}
+
+// every question, with plm's answers
+const qs=document.getElementById("questions");
+for(const[k,name]of kinds){
+  qs.append(el("h2",{textContent:name}));
+  const t=el("table");
+  t.append(el("tr",{},el("th",{textContent:"question"}),...D.levels.map(lv=>el("th",{textContent:lv}))));
+  for(const r of rows(k)){
+    const d=el("details",{},el("summary",{textContent:"see plm's answers"}));
+    for(const lv of D.levels){
+      const a=r.levels[lv];
+      d.append(el("div",{className:"ans"},el("div",{textContent:`${T_}${lv} · ${show(a.score*100)}: ${a.why}${a.tries?` · tries: ${a.tries.map(t=>Math.round(t*100)).join(", ")}`:""}`}),el("pre",{textContent:a.answer})));
+    }
+    t.append(el("tr",{},el("td",{},r.question,d),...D.levels.map(lv=>{
+      const a=r.levels[lv];
+      return el("td",{className:a.score>=.5?"ok":"no",title:a.why},el("b",{textContent:show(a.score*100)}));
+    })));
+  }
+  qs.append(t);
+}
+</script></html>

@@ -1,0 +1,24 @@
+# too big, private, or remade by the scripts
+env/
+__pycache__/
+.DS_Store
+data/
+*.pt
+*.log
+stories.txt
+moth3*_adapter.*/
+moth3*_adapter/0*_adapters.safetensors
+
+desktop/node_modules/
+desktop/dist/
+desktop/where.json
+
+# old test reports, planning notes and local tool settings
+eval_report*
+eval_results.json
+eval_compare*.json
+docs/superpowers/
+.claude/
+
+# small enough to share, so plm 1.0 works for everyone
+!chat.pt

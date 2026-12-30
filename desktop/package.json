@@ -1,0 +1,10 @@
+{
+  "name": "plm",
+  "productName": "plm",
+  "version": "3.2.0",
+  "private": true,
+  "description": "plm by Rigg Plop Labs",
+  "main": "main.js",
+  "scripts": {"build": "node build.js"},
+  "devDependencies": {"@electron/packager": "20.3.1", "electron": "45.8.3"}
+}

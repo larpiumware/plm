@@ -1,0 +1,973 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="moth-web">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>plm</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f1f1e'/%3E%3Cpath d='M16 6v20M7.3 11l17.4 10M24.7 11L7.3 21' stroke='%23e8c66a' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Charon;src:url(fonts/charon-400.woff2);font-weight:400;font-display:swap}
+@font-face{font-family:Charon;src:url(fonts/charon-500.woff2);font-weight:500 600;font-display:swap}
+@font-face{font-family:Charon;src:url(fonts/charon-700.woff2);font-weight:700;font-display:swap}
+@font-face{font-family:Charon Mono;src:url(fonts/charon-mono-400.woff2);font-weight:400 700;font-display:swap}
+:root{--sans:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",system-ui,sans-serif;--serif:ui-serif,"New York",Georgia,serif;--mono:"Charon Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --ui:var(--sans);--read:var(--serif);font-size:15.5px}
+/* themes: bg, panel (boxes), side (sidebar), ink (text), dim (quiet text), lamp (accent), line (borders) */
+:root,[data-theme=night]{color-scheme:dark;--bg:#1f1f1e;--panel:#2a2927;--side:#1a1a19;--ink:#ece9e0;--dim:#9a978f;--lamp:#e8c66a;--line:#383734}
+@media (prefers-color-scheme:light){:root:not([data-theme]){color-scheme:light;--bg:#f2f0ea;--panel:#e6e3da;--side:#eae7df;--ink:#232323;--dim:#66635c;--lamp:#8a6410;--line:#d3cfc5}}
+[data-theme=day]{color-scheme:light;--bg:#f2f0ea;--panel:#e6e3da;--side:#eae7df;--ink:#232323;--dim:#66635c;--lamp:#8a6410;--line:#d3cfc5}
+[data-theme=lamp]{color-scheme:dark;--bg:#0f0d08;--panel:#1c180f;--side:#0b0a06;--ink:#f0c674;--dim:#a68c55;--lamp:#ffd987;--line:#2e2716}
+[data-theme=forest]{color-scheme:dark;--bg:#18211d;--panel:#222e28;--side:#141c18;--ink:#d8e4d0;--dim:#8fa394;--lamp:#9fd18b;--line:#2c3a33}
+[data-theme=ocean]{color-scheme:dark;--bg:#0d1822;--panel:#152635;--side:#0a141c;--ink:#d6e6f2;--dim:#83a0b6;--lamp:#6cc4ff;--line:#1f3242}
+[data-theme=rose]{color-scheme:light;--bg:#fbf1f0;--panel:#f2e1e0;--side:#f6e8e7;--ink:#3a2326;--dim:#7d5b5e;--lamp:#c2456a;--line:#ead6d5}
+[data-theme=terminal]{color-scheme:dark;--bg:#050805;--panel:#0c140c;--side:#030503;--ink:#7dff8a;--dim:#3fae4b;--lamp:#b6ffbe;--line:#163016}
+[data-theme=paper]{color-scheme:light;--bg:#ffffff;--panel:#f3f3f3;--side:#fafafa;--ink:#111111;--dim:#666666;--lamp:#111111;--line:#dddddd}
+[data-theme=midnight]{color-scheme:dark;--bg:#13111f;--panel:#1d1a2e;--side:#0f0d19;--ink:#e4defc;--dim:#9a92c2;--lamp:#b69cff;--line:#2b2742}
+[data-theme=ember]{color-scheme:dark;--bg:#1a0f0c;--panel:#261713;--side:#140b09;--ink:#f6dccf;--dim:#b48a7b;--lamp:#ff8a4c;--line:#3a221b}
+[data-theme=mono]{color-scheme:dark;--bg:#000000;--panel:#111111;--side:#000000;--ink:#ffffff;--dim:#a0a0a0;--lamp:#ffffff;--line:#333333}
+[data-style=ascii]{--ui:Charon,var(--mono);--read:Charon,var(--mono)}   /* iosevka charon everywhere */
+[data-font=sf]{--mono:ui-monospace,"SF Mono",Menlo,monospace;--ui:var(--mono);--read:var(--mono);font-size:15px}   /* the first ascii look */
+[data-size=small]{font-size:13.5px}
+[data-size=large]{font-size:17px}
+*{box-sizing:border-box;margin:0;border-radius:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:1rem/1.6 var(--ui);display:flex}
+button,input,textarea{font:inherit;color:inherit;background:none;border:0}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+input[type=checkbox],input[type=radio]{appearance:none;-webkit-appearance:none;width:14px;height:14px;border:1px solid var(--dim);display:inline-grid;place-items:center;flex-shrink:0;cursor:pointer}
+input[type=checkbox]:checked::after,input[type=radio]:checked::after{content:"";width:8px;height:8px;background:var(--lamp)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* ---------- sidebar ---------- */
+aside{width:260px;flex-shrink:0;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:14px 10px;gap:6px}
+.nav{display:flex;align-items:center;gap:14px;padding:9px 12px;border-radius:10px;text-align:left;width:100%}
+.nav:hover,.nav:focus-within{background:var(--panel)}
+.nav svg{width:20px;height:20px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.nav kbd{margin-left:auto;font:inherit;font-size:.85rem;color:var(--dim)}
+.nav input{flex:1;min-width:0;padding:0;border:0;background:none;color:inherit;font:inherit;outline:none}
+.nav input::placeholder{color:var(--ink);opacity:1}
+.recents{color:var(--dim);font-size:.75rem;padding:14px 10px 4px}
+#chats{flex:1;overflow-y:auto;scrollbar-width:none;list-style:none;padding:0;display:flex;flex-direction:column;gap:1px}
+#chats li{display:flex;border-radius:8px}
+#chats li:hover{background:var(--panel)}
+#chats li:has([aria-current]){background:var(--panel)}
+#chats .open{flex:1;min-width:0;text-align:left;padding:6px 10px;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85}
+#chats .open[aria-current]{opacity:1}
+#chats .del{color:var(--dim);padding:0 10px;visibility:hidden}
+#chats li:hover .del,#chats .del:focus-visible{visibility:visible}
+#chats .del:hover{color:var(--ink)}
+#empty{color:var(--dim);font-size:.85rem;padding:6px 10px}
+#gear{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;margin-top:4px;text-align:left}
+#gear:hover{background:var(--panel)}
+#avatar{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);font:600 .85rem var(--mono);flex-shrink:0}
+#gear small{display:block;color:var(--dim);font-size:.75rem;line-height:1.2}
+
+/* ---------- the mac app has no title bar, so the top of the page moves the window ---------- */
+#drag{display:none}
+.desktop #drag{display:block;position:fixed;inset:0 0 auto 0;height:36px;z-index:20;-webkit-app-region:drag}
+.desktop aside{padding-top:44px}
+.desktop #app{padding-top:40px}
+
+/* ---------- conversation ---------- */
+#app{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;padding:20px 24px 12px}
+#app.empty{justify-content:center}
+#app.empty main{flex:0 0 auto;overflow:visible}
+#menuBtn{display:none;align-self:flex-start;color:var(--dim);padding:6px 8px}
+main{flex:1;width:100%;max-width:740px;overflow-y:auto;display:flex;flex-direction:column;gap:26px;padding:12px 4px 32px;scrollbar-width:none}
+main::-webkit-scrollbar,#chats::-webkit-scrollbar,.set-body::-webkit-scrollbar{display:none}   /* still scrolls, just without the bar */
+#home{text-align:center;padding-bottom:20px}
+#moth{font:10px/1.1 var(--mono);display:inline-block;text-align:left;white-space:pre;color:var(--lamp)}
+#hello{font:400 2rem/1.3 var(--read);margin-top:18px}
+[data-style=ascii] #hello{font-size:1.6rem}
+.you{align-self:flex-end;max-width:80%;background:var(--panel);border-radius:18px;padding:10px 16px;white-space:pre-wrap;overflow-wrap:anywhere}
+[data-style=ascii] .you{align-self:stretch;max-width:none;background:none;border:0;padding:0;color:var(--dim)}
+[data-style=ascii] .you::before{content:"you > "}
+.turn{display:flex;flex-direction:column;gap:10px}
+.answer{font:1.1rem/1.65 var(--read);white-space:pre-wrap;overflow-wrap:anywhere}
+[data-style=ascii] .answer{font-size:1.05rem}
+.answer p+p,.answer .code+p,.answer p+.code{margin-top:10px}
+.code{border:1px solid var(--line);border-radius:12px;overflow:hidden;font:.9rem/1.55 var(--mono);white-space:normal}
+.code header{display:flex;justify-content:space-between;align-items:center;padding:4px 6px 4px 14px;background:var(--panel);border-bottom:1px solid var(--line);color:var(--dim);font:.8rem var(--ui)}
+.code pre{padding:12px 14px;overflow-x:auto;white-space:pre;font:inherit}
+.small-btn{color:var(--dim);font-size:.8rem;padding:6px 8px;border-radius:8px;font-family:var(--ui)}
+.small-btn svg{display:block;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tools-row{display:flex;align-items:center}
+.small-btn:hover{color:var(--ink);background:var(--panel)}
+.code .small-btn:hover{background:var(--line)}
+.actions{display:flex;align-items:center;gap:2px;margin-left:-8px;color:var(--dim);font-size:.75rem}
+.actions span{margin-left:8px}
+.small-btn[aria-pressed=true]{color:var(--lamp)}
+.out{border-top:1px solid var(--line);padding:10px 14px;white-space:pre-wrap;overflow-wrap:anywhere;font:.85rem/1.5 var(--mono)}
+.out b{display:block;color:var(--dim);font:500 .7rem var(--ui);letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.out.err{color:#e06c6c}
+.out iframe{display:block;width:100%;height:260px;border:1px solid var(--line);background:#fff}
+.teach{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:.85rem}
+.teach span{color:var(--dim)}
+.teach textarea{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px;font:.9rem/1.5 var(--mono);max-height:none}
+.teach div{display:flex;gap:6px;align-items:center}
+.teach button{border:1px solid var(--line);border-radius:8px;padding:5px 12px}
+.teach .save{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* ---------- thinking ---------- */
+.thinking summary{list-style:none;display:inline-flex;align-items:center;gap:8px;cursor:pointer;color:var(--dim);font-size:.9rem;padding:2px 0}
+.thinking summary::-webkit-details-marker{display:none}
+.thinking summary:hover{color:var(--ink)}
+.spark{color:var(--lamp);display:inline-block}
+.chev{transition:transform .15s}
+.thinking[open] .chev{transform:rotate(90deg)}
+.live .spark{animation:spin 2.4s linear infinite}
+.live .label{background:linear-gradient(90deg,var(--dim) 30%,var(--ink) 50%,var(--dim) 70%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 1.8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes shine{from{background-position:100% 0}to{background-position:0 0}}
+.think-body{margin:8px 0 2px 6px;padding-left:16px;border-left:2px solid var(--line);color:var(--dim);font-size:.9rem;display:flex;flex-direction:column;gap:8px}
+.steps,.ideas{display:flex;flex-direction:column;gap:8px}
+.steps:empty,.ideas:empty{display:none}
+.idea{border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.idea.picked{border-color:var(--lamp)}
+.idea-head{font-size:.78rem}
+.idea-head b{color:var(--lamp);font-weight:500}
+.idea pre{font:.83rem/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink);opacity:.8;margin-top:4px;max-height:12em;overflow-y:auto}
+
+/* ---------- composer ---------- */
+form#f{width:100%;max-width:740px}
+.wrap{position:relative}
+#glow{position:absolute;inset:-26px -34px;font:12px/12px var(--mono);color:var(--lamp);text-shadow:0 0 5px var(--lamp);white-space:pre;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .5s}
+.glowing #glow{opacity:.4}
+.composer{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:14px 12px 10px 18px;box-shadow:0 4px 20px #0000001a}
+.composer:focus-within{border-color:var(--dim)}
+textarea{display:block;width:100%;outline:0;resize:none;max-height:40vh;caret-color:var(--lamp);font-size:1rem;line-height:1.5}
+textarea::placeholder{color:var(--dim)}
+textarea:focus-visible{outline:0}
+.tools{display:flex;align-items:center;gap:12px;margin-top:8px;font-size:.85rem;color:var(--dim)}
+.think-ctl{display:flex;align-items:center;gap:10px;margin-right:auto}
+.think-ctl:has(:disabled){opacity:.45}
+#level{display:inline-block;width:5.5em;color:var(--ink)}   /* fixed width so the slider never shifts */
+#think{appearance:none;-webkit-appearance:none;width:110px;height:20px;background:none;cursor:pointer}
+#think:disabled{cursor:default}
+#think::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:var(--line)}
+#think::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-5.5px;border-radius:50%;background:var(--ink)}
+#think::-moz-range-track{height:2px;background:var(--line)}
+#think::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:var(--ink)}
+.picker{position:relative;margin-left:auto}
+.icon{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;color:var(--dim);flex-shrink:0}
+.icon:hover{background:var(--line);color:var(--ink)}
+.icon svg,#send svg,.set-nav svg,#menuBtn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.icon+.icon{margin-left:-8px}
+#mic[aria-pressed=true]{color:var(--bg);background:var(--lamp);animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.6}}
+.files{display:flex;flex-wrap:wrap;gap:8px}
+.files:empty{display:none}
+#pending{margin-bottom:10px}
+.you .files{margin-top:10px}
+.file{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:5px 10px 5px 5px;font-size:.83rem;color:var(--dim);max-width:240px;background:var(--bg)}
+.file img,.file i{width:36px;height:36px;border-radius:7px;object-fit:cover;flex-shrink:0;display:grid;place-items:center;background:var(--line);font:.62rem var(--mono);font-style:normal;color:var(--ink)}
+.file span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file button{color:var(--dim);padding:0 2px}
+.file button:hover{color:var(--ink)}
+.dropping .composer{border-color:var(--lamp);border-style:dashed}
+#modelBtn{white-space:nowrap;color:var(--dim);padding:6px 10px;border-radius:8px}
+#modelBtn:not(:disabled):hover,#modelBtn[aria-expanded=true]{background:var(--line);color:var(--ink)}
+#modelMenu{position:absolute;bottom:calc(100% + 10px);right:0;width:250px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px;z-index:3;box-shadow:0 8px 30px #0004}
+#modelMenu[hidden]{display:none}
+#modelMenu button{display:block;width:100%;text-align:left;padding:8px 10px;border-radius:9px}
+#modelMenu button:hover,#modelMenu button:focus-visible{background:var(--line)}
+#modelMenu b{font-weight:500;color:var(--ink)}
+#modelMenu b::after{content:"";margin-left:8px}
+#modelMenu [aria-checked=true] b::after{content:"✓";color:var(--lamp)}
+#modelMenu small{display:block;color:var(--dim);font-size:.75rem}
+#send{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--lamp);color:var(--bg);font-size:1.05rem;font-weight:700}
+#send:disabled{opacity:.35;cursor:default}
+.fine{color:var(--dim);font-size:.75rem;text-align:center;margin-top:28px}
+
+#login{position:fixed;inset:0;z-index:10;display:none;place-items:center;background:var(--bg);overflow:auto;padding:24px}
+.signed-out #login{display:grid}
+.signed-out>:not(#login,#drag){visibility:hidden}
+#login form{width:min(360px,100%);display:flex;flex-direction:column;gap:12px}
+#login pre{font:7px/1.1 var(--mono);color:var(--lamp);margin:0 auto 6px;width:fit-content}
+#login h1{font:400 1.6rem/1.3 var(--read);text-align:center;margin-bottom:8px}
+#login label{display:flex;flex-direction:column;gap:5px;font-size:.88rem;color:var(--dim)}
+#login input{border:1px solid var(--line);border-radius:11px;padding:11px 14px;background:var(--panel);color:var(--ink)}
+#login input:focus{outline:0;border-color:var(--dim)}
+#login .go{background:var(--ink);color:var(--bg);border-radius:11px;padding:11px;font-weight:500;margin-top:4px}
+#login .go:disabled{opacity:.5}
+#loginMsg{color:#e06c6c;font-size:.88rem;min-height:1.4em;text-align:center}
+#google{display:flex;justify-content:center;color-scheme:light}
+#login .or{display:flex;align-items:center;gap:12px;color:var(--dim);font-size:.83rem}
+#login .or::before,#login .or::after{content:"";flex:1;height:1px;background:var(--line)}
+#login p{color:var(--dim);font-size:.8rem;text-align:center}
+[hidden]{display:none!important}
+#modelMenu h4{font:500 .72rem var(--ui);color:var(--dim);padding:10px 10px 4px;border-top:1px solid var(--line);margin-top:6px}
+.plain-btn{border:1px solid var(--line);border-radius:9px;padding:7px 14px;white-space:nowrap}
+.plain-btn:hover{border-color:var(--dim)}
+#ctx form{flex-direction:column;padding:20px 24px;gap:12px}
+#ctx h3{font:500 1.05rem var(--ui)}
+#ctx .bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+#ctx .bar i{display:block;height:100%;background:var(--lamp);min-width:2px}
+#ctx small{color:var(--dim);font-size:.85rem}
+#ctx pre{flex:1;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;font:.85rem/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* ---------- settings ---------- */
+dialog{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:0;width:min(820px,94vw);height:min(600px,88vh);margin:auto;overflow:hidden;box-shadow:0 20px 60px #0007}
+dialog::backdrop{background:#0009}
+dialog form{display:flex;height:100%}
+.set-nav{width:200px;flex-shrink:0;background:var(--side);padding:20px 12px;display:flex;flex-direction:column;gap:2px}
+.set-nav h2{font:500 1.05rem var(--ui);padding:0 12px 14px}
+.set-nav button{display:flex;align-items:center;gap:10px;text-align:left;padding:8px 12px;border-radius:8px;color:var(--dim)}
+.set-nav button:hover{background:var(--panel);color:var(--ink)}
+.set-nav button[aria-selected=true]{background:var(--panel);color:var(--ink);font-weight:500}
+.set-body{flex:1;min-width:0;overflow-y:auto;scrollbar-width:none;padding:20px 28px 28px;position:relative}
+.close{position:absolute;top:16px;right:18px;padding:6px;border-radius:8px;color:var(--dim)}
+.close svg{display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.close:hover{background:var(--panel);color:var(--ink)}
+.set-body h3{font:500 1.05rem var(--ui);padding-bottom:12px}
+.item{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:16px 0;border-top:1px solid var(--line)}
+.item small{display:block;color:var(--dim);font-size:.83rem;margin-top:2px}
+.item.tall{display:block}
+.item input[type=text]{width:200px;border:1px solid var(--line);border-radius:9px;padding:8px 12px;background:var(--panel)}
+.item input[type=text]:focus{border-color:var(--dim);outline:0}
+.item input[type=checkbox]{width:38px;height:22px;border:0;border-radius:11px;background:var(--line);display:block;position:relative;transition:background .15s}
+.item input[type=checkbox]::after,.item input[type=checkbox]:checked::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--ink);transition:transform .15s}
+.item input[type=checkbox]:checked{background:var(--lamp)}
+.item input[type=checkbox]:checked::after{transform:translateX(16px);background:var(--bg)}
+fieldset{border:0;padding:0;min-width:0}
+.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px;margin-top:12px}
+.themes label{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;font-size:.83rem;color:var(--dim);text-transform:capitalize}
+.swatch{display:grid;grid-template-rows:1fr 5px;width:100%;height:54px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
+.themes label:hover .swatch{border-color:var(--dim)}
+.themes label:has(:checked){color:var(--ink)}
+.themes label:has(:checked) .swatch{outline:2px solid var(--lamp);outline-offset:2px}
+.themes label:has(:focus-visible) .swatch{outline:2px solid var(--ink);outline-offset:2px}
+.swatch i{display:grid;place-items:center;color:var(--ink);font:500 1rem var(--serif);font-style:normal}
+.swatch u{background:var(--lamp)}
+.seg{display:flex;background:var(--panel);border-radius:9px;padding:3px}
+.seg label{padding:5px 14px;border-radius:7px;cursor:pointer;font-size:.88rem;color:var(--dim)}
+.seg label:has(:checked){background:var(--bg);color:var(--ink);box-shadow:0 1px 3px #0003}
+.seg label:has(:focus-visible){outline:2px solid var(--ink)}
+.danger{border:1px solid #c9504f;color:#e06c6c;border-radius:9px;padding:7px 14px;white-space:nowrap}
+.danger:hover{background:#c9504f;color:#fff}
+@media (max-width:640px){
+  dialog form{flex-direction:column}
+  .set-nav{width:auto;flex-direction:row;padding:12px;overflow-x:auto}
+  .set-nav h2{display:none}
+  .set-body{padding:16px 18px}
+  .close{top:10px;right:10px}
+}
+
+@media (prefers-reduced-motion:reduce){.live .spark,.live .label,#mic[aria-pressed=true]{animation:none}.live .label{color:var(--dim)}.chev,#glow{transition:none}}
+@media (max-width:760px){
+  aside{position:fixed;inset:0 auto 0 0;z-index:5;transform:translateX(-100%);transition:transform .2s}
+  aside.shown{transform:none}
+  #menuBtn{display:block}
+  #app{padding:10px}
+  .tools{gap:6px}
+  .think-ctl{gap:6px}
+  #think{width:64px}
+  #level{width:4.2em}
+  #glow{inset:-18px -12px}
+}
+</style>
+
+<div id="drag" aria-hidden="true"></div>
+
+<section id="login" aria-labelledby="loginTitle">
+  <form id="loginForm">
+    <pre aria-hidden="true" id="loginArt"></pre>
+    <h1 id="loginTitle">Sign in to plm</h1>
+    <div id="googleBox" hidden><div id="google"></div></div>
+    <div class="or" id="or" hidden>or</div>
+    <label>Email<input type="email" id="email" autocomplete="username" required></label>
+    <label>Password<input type="password" id="password" autocomplete="current-password" minlength="8" required></label>
+    <button class="go" id="go">Continue</button>
+    <div id="loginMsg" role="alert"></div>
+    <p>New here? This makes your account. It's only saved on this device, so a forgotten password can't be reset.</p>
+  </form>
+</section>
+
+<aside id="side" aria-label="chats">
+  <button id="new" class="nav" aria-label="new chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>New<kbd id="newKey"></kbd></button>
+  <label class="nav"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.2 16.2L21 21"/></svg><input id="search" type="search" placeholder="Search" aria-label="search chats" autocomplete="off"></label>
+  <div class="recents">Recents</div>
+  <ul id="chats"></ul>
+  <button id="gear"><span id="avatar" aria-hidden="true"></span><span><span id="who"></span><small>Settings</small></span></button>
+</aside>
+
+<div id="app">
+  <button id="menuBtn" aria-label="show chats" aria-controls="side" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+  <main id="log" aria-live="polite"></main>
+  <form id="f">
+    <div class="wrap" id="wrap">
+      <pre id="glow" aria-hidden="true"></pre>
+      <div class="composer">
+        <div class="files" id="pending"></div>
+        <textarea id="q" rows="1" placeholder="How can I help you today?" autocomplete="off" aria-label="message" autofocus></textarea>
+        <div class="tools">
+          <button type="button" class="icon" id="attach" aria-label="Attach pictures or files" title="Attach pictures or files"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5l-8.6 8.6a5.3 5.3 0 0 1-7.5-7.5l8.9-8.9a3.6 3.6 0 0 1 5 5l-8.8 8.9a1.8 1.8 0 0 1-2.6-2.6l8-8"/></svg></button>
+          <button type="button" class="icon" id="mic" aria-label="Voice typing" title="Voice typing" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button>
+          <input type="file" id="picker" class="sr" multiple tabindex="-1" aria-hidden="true">
+          <label class="think-ctl"><span>Thinking</span><input type="range" id="think" min="0" max="4" step="1" value="0" aria-describedby="level"><output id="level"></output></label>
+          <div class="picker">
+            <button type="button" id="modelBtn" aria-haspopup="menu" aria-expanded="false"></button>
+            <div id="modelMenu" role="menu" hidden>
+              <button type="button" role="menuitemradio" data-model="3.2"><b>plm 3.2</b><small>Newest, by Rigg Plop Labs</small></button>
+              <button type="button" role="menuitemradio" data-model="3.1"><b>plm 3.1</b><small>Best with facts</small></button>
+              <button type="button" role="menuitemradio" data-model="3.0"><b>plm 3.0</b><small>The first one built on LFM2.5</small></button>
+              <h4>Legacy models</h4>
+              <button type="button" role="menuitemradio" data-model="2.0"><b>plm 2.0</b><small>Trained from scratch, for fun</small></button>
+              <button type="button" role="menuitemradio" data-model="1.0"><b>plm 1.0</b><small>The first version: tiny, knows a few chats</small></button>
+            </div>
+          </div>
+          <button id="send" aria-label="send" disabled></button>
+        </div>
+      </div>
+    </div>
+    <p class="fine" id="fine"></p>
+  </form>
+</div>
+
+<dialog id="settings" aria-labelledby="settingsTitle">
+  <form method="dialog">
+    <div class="set-nav" role="tablist" aria-label="Settings sections">
+      <h2 id="settingsTitle">Settings</h2>
+      <button type="button" role="tab" aria-selected="true" aria-controls="tab-general"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>General</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="tab-look"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M12 7.5l6.5-1M12 12h8.5M12 16.5l6.5 1"/></svg>Appearance</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="tab-tools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 6.500a4 4 0 0 1 5-3.800l-2.600 2.600 1.800 1.800 2.600-2.600a4 4 0 0 1-5.300 5L8.500 17a2 2 0 0 1-2.800 0 2 2 0 0 1 0-2.800z"/></svg>Tools</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="tab-account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.500" r="4"/><path d="M4.500 20c1-3.800 4-5.500 7.500-5.500s6.500 1.700 7.500 5.500"/></svg>Account</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="tab-data"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.500 6v12c0 1.700 3.400 3 7.500 3s7.500-1.300 7.500-3V6M4.500 12c0 1.700 3.400 3 7.500 3s7.500-1.300 7.500-3"/></svg>Data</button>
+    </div>
+    <div class="set-body">
+      <button class="close" id="done" aria-label="Close settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <section id="tab-general" role="tabpanel">
+        <h3>General</h3>
+        <label class="item"><span>Your name<small>What plm calls you</small></span><input type="text" id="name" maxlength="30" autocomplete="off"></label>
+        <label class="item"><span>Send with Enter<small>When off, use ⌘+Enter to send</small></span><input type="checkbox" id="enterSends"></label>
+        <label class="item"><span>Keep thinking open<small>Show how plm reached its answer after it finishes</small></span><input type="checkbox" id="keepOpen"></label>
+      </section>
+      <section id="tab-look" role="tabpanel" hidden>
+        <h3>Appearance</h3>
+        <fieldset class="item tall"><legend class="sr">Theme</legend>Theme<div class="themes" id="themes"></div></fieldset>
+        <div class="item"><span id="styleName">Font</span><div class="seg" id="style" role="radiogroup" aria-labelledby="styleName">
+          <label><input class="sr" type="radio" name="style" value="modern">System</label>
+          <label><input class="sr" type="radio" name="style" value="ascii">Iosevka</label>
+          <label><input class="sr" type="radio" name="style" value="sf">SF Mono</label></div></div>
+        <div class="item"><span id="sizeName">Text size</span><div class="seg" id="size" role="radiogroup" aria-labelledby="sizeName">
+          <label><input class="sr" type="radio" name="size" value="small">Small</label>
+          <label><input class="sr" type="radio" name="size" value="normal">Normal</label>
+          <label><input class="sr" type="radio" name="size" value="large">Large</label></div></div>
+        <label class="item"><span>Typing glow<small>ASCII sparkle around the message box</small></span><input type="checkbox" id="glowOn"></label>
+        <label class="item"><span>Moth drawing<small>Show it on new chats</small></span><input type="checkbox" id="drawing"></label>
+      </section>
+      <section id="tab-tools" role="tabpanel" hidden>
+        <h3>Tools</h3>
+        <div id="toolList"></div>
+      </section>
+      <section id="tab-account" role="tabpanel" hidden>
+        <h3>Account</h3>
+        <div class="item"><span>Signed in as<small id="whoami"></small></span><button type="button" class="plain-btn" id="signOut">Sign out</button></div>
+        <div class="item"><span>How this works<small>Your account and chats are only on this device. Signing out hides your chats, but doesn't encrypt them, so someone with full access to this computer could still find them.</small></span></div>
+        <div class="item"><span>Delete account<small>Removes the account and its chats from this device</small></span><button type="button" class="danger" id="deleteAccount">Delete</button></div>
+      </section>
+      <section id="tab-data" role="tabpanel" hidden>
+        <h3>Data</h3>
+        <div class="item"><span>Delete all chats<small>Your chats are only saved in this browser. This can't be undone.</small></span><button type="button" class="danger" id="wipe">Delete all</button></div>
+      </section>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="ctx" aria-labelledby="ctxTitle">
+  <form method="dialog">
+    <button class="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <h3 id="ctxTitle">Full context</h3>
+    <small id="ctxInfo"></small>
+    <div class="bar"><i id="ctxBar"></i></div>
+    <pre id="ctxText" tabindex="0"></pre>
+  </form>
+</dialog>
+
+<script>
+const $=id=>document.getElementById(id);
+const WEB=!!document.querySelector("meta[name=moth-web]");   // the GitHub version: moth runs in the browser, without chat.py
+const DESKTOP=/plm-desktop/.test(navigator.userAgent);   // the mac app
+document.documentElement.classList.toggle("desktop",DESKTOP);
+// To turn on "Sign in with Google", paste your own client ID here. GUIDE.md says how to get one.
+const GOOGLE_CLIENT_ID="";
+const disk={
+  get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}   // shortcut: a full browser storage just stops saving; trim old chats if that ever happens
+};
+const ME=disk.get("plm.me",null),ACCOUNTS=disk.get("plm.accounts",{});
+const account=ME&&Object.hasOwn(ACCOUNTS,ME)?ACCOUNTS[ME]:null;
+const store={get:(k,d)=>account?disk.get(ME+"|"+k,d):d,set:(k,v)=>{if(account)disk.set(ME+"|"+k,v)}};   // every account has its own chats and settings
+const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
+const ART=String.raw`
+:+:                         :     
+ :@@*-.                 .-*#.     
+  .#@@@*=:           :=*@@#.      
+   .#@@@@@#+-     :+#@@@@#.       
+     *@@@@@@@@*=*@@@@@@@#.        
+      +@@@@@@@@@@@@@@@@#.         
+       =@@@@@@@@@@@@@@#.          
+        #@@@@@@@@@@@@@*           
+       -@@@@@@@@@@@@@@@#.         
+       #@@@@@@@@@@@@@@@@#.        
+      -@@@@@@@@@@@@@@@@@@#.       
+      #@@@@@@@@@@@@@@@@@@@#:      
+     -@@@@@@@@*: .-*@@@@@@@@:     
+     #@@@@@@*:      .=*@@@@@@-    
+    -@@@@@*:           .=*@@@@-   
+    #@@@#-                .=#@@+  
+   -@@#-                     :=#+ 
+   ##-                          ::
+  :-                              `.slice(1);
+const hello=()=>{const h=new Date().getHours();return h<5?"Good evening":h<12?"Good morning":h<18?"Good afternoon":"Good evening"};
+const THEMES=[["system","auto"],["night","night"],["day","day"],["paper","paper"],["lamp","lamp"],["terminal","terminal"],["forest","forest"],
+  ["ocean","ocean"],["midnight","midnight"],["ember","ember"],["rose","rose"],["mono","mono"]];
+const LEVELS=[[1,"Low"],[2,"Medium"],[4,"High"],[8,"XHigh"],[16,"Max"]];   // thinking level -> how many answers moth writes
+
+let settings=Object.assign({theme:"system",name:"user",keepOpen:false,style:"ascii",size:"normal",glow:true,drawing:true,enterSends:true,model:"3.2"},
+  store.get("moth.settings",{}));
+if(!Array.isArray(settings.off))settings.off=[];   // tools that are turned off
+const on=t=>!settings.off.includes(t);
+if(account&&settings.name==="user"&&account.name)settings.name=account.name;
+if(settings.look!==3)Object.assign(settings,{look:3,style:"ascii",glow:true,drawing:true});   // the ascii look, once: anything changed in settings after this stays
+if(WEB)settings.model="3.2";   // the only moth that runs in the browser
+let chats=store.get("moth.chats",[]);
+let current=store.get("moth.current",null);
+let busy=null;   // the AbortController of the answer being written
+const log=$("log"),app=$("app"),root=document.documentElement;
+const saveSettings=()=>store.set("moth.settings",settings);
+
+// ---------- look & settings ----------
+function applyLook(){
+  if(settings.theme==="system")root.removeAttribute("data-theme");else root.dataset.theme=settings.theme;
+  root.dataset.style=settings.style==="modern"?"modern":"ascii";root.dataset.font=settings.style;root.dataset.size=settings.size;
+  $("who").textContent=settings.name;$("avatar").textContent=settings.name[0].toUpperCase();
+  $("fine").textContent="plm can make mistakes. Please double-check its answers.";
+}
+$("themes").innerHTML=THEMES.map(([id,name])=>
+  `<label><input class="sr" type="radio" name="theme" value="${id}"><span class="swatch" ${id==="system"?"":`data-theme="${id}"`}><i>Aa</i><u></u></span>${name}</label>`).join("");
+const radios=(name,key)=>document.querySelectorAll(`[name=${name}]`).forEach(r=>{
+  r.checked=r.value===settings[key];
+  r.onchange=()=>{settings[key]=r.value;saveSettings();applyLook();document.fonts.ready.then(measure)};   // the glow is drawn in letters, so it needs their new width
+});
+const toggle=(id,key,after)=>{$(id).checked=settings[key];$(id).onchange=()=>{settings[key]=$(id).checked;saveSettings();applyLook();after&&after()}};
+$("gear").onclick=()=>{
+  radios("theme","theme");radios("style","style");radios("size","size");
+  toggle("glowOn","glow");toggle("drawing","drawing",()=>{if(!chatNow())render()});
+  toggle("enterSends","enterSends");toggle("keepOpen","keepOpen");
+  $("name").value=settings.name==="user"?"":settings.name;$("name").placeholder="user";
+  $("settings").showModal();
+};
+const tabs=[...document.querySelectorAll(".set-nav [role=tab]")];
+tabs.forEach((t,i)=>{
+  t.onclick=()=>tabs.forEach(x=>{const on=x===t;x.setAttribute("aria-selected",on);x.tabIndex=on?0:-1;$(x.getAttribute("aria-controls")).hidden=!on});
+  t.onkeydown=e=>{const d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();const n=tabs[(i+d+tabs.length)%tabs.length];n.click();n.focus()}};
+});
+const TOOLS=[["calc","Calculator","Exact answers for sums like 12*7",1],["clock","Date and time","Knows the time and what day it is",1],["chance","Coin and dice","Flips coins and rolls dice",1],
+  ["run","Run Python","The run button on Python code",1],["files","Pictures and files","Read on this computer. The first picture downloads a 370 MB vision model, once",0],["voice","Voice typing","",0],["names","Name chats","plm writes a title for each new chat",0]];
+$("toolList").append(...TOOLS.filter(t=>!t[3]||!WEB).map(([id,name,what])=>{   // the browser version doesn't have the ones chat.py runs
+  const box=el("input",{type:"checkbox",checked:on(id)});
+  box.onchange=()=>{settings.off=settings.off.filter(x=>x!==id);if(!box.checked)settings.off.push(id);saveSettings();applyTools();if(chatNow())render()};
+  return el("label",{className:"item"},el("span",{},name,el("small",{id:id==="voice"?"micInfo":"",textContent:what})),box);
+}));
+function applyTools(){$("attach").hidden=!on("files");$("mic").hidden=!on("voice")||!canHear;if(!on("voice"))stopMic()}
+$("name").oninput=e=>{settings.name=e.target.value.trim()||"user";saveSettings();applyLook();if(!chatNow())render()};
+$("wipe").onclick=()=>{
+  if(!chats.length||!confirm("Delete all chats? This can't be undone."))return;
+  chats=[];current=null;saveChats();render();
+};
+applyLook();
+
+// ---------- thinking slider & model picker ----------
+const think=$("think"),modelBtn=$("modelBtn"),menu=$("modelMenu");
+think.value=store.get("moth.think",0);
+function showLevel(){$("level").textContent=think.disabled?"None":LEVELS[think.value][1];store.set("moth.think",+think.value)}
+think.oninput=showLevel;
+function showModel(){
+  modelBtn.textContent=`plm ${settings.model} ▾`;
+  menu.querySelectorAll("[data-model]").forEach(b=>b.setAttribute("aria-checked",b.dataset.model===settings.model));
+  think.disabled=WEB||settings.model==="1.0";   // moth 1.0 can't think, and the browser version writes one answer at a time
+  showLevel();
+}
+function openMenu(open){menu.hidden=!open;modelBtn.setAttribute("aria-expanded",open);if(open)menu.querySelector("[aria-checked=true]").focus()}
+modelBtn.onclick=()=>openMenu(menu.hidden);
+menu.onclick=e=>{const b=e.target.closest("[data-model]");if(!b)return;settings.model=b.dataset.model;saveSettings();showModel();openMenu(false);q.focus()};
+document.addEventListener("click",e=>{if(!e.target.closest(".picker"))openMenu(false)});
+showModel();
+if(WEB){$("think").closest(".think-ctl").style.display="none";modelBtn.disabled=true;modelBtn.textContent="plm 3.2"}
+
+// ---------- chats ----------
+const chatNow=()=>chats.find(c=>c.id===current);
+function saveChats(){store.set("moth.chats",chats);store.set("moth.current",current)}
+function renderList(){
+  const ul=$("chats");ul.innerHTML="";
+  if(!chats.length){ul.append(el("li",{id:"empty",textContent:"No chats yet"}));return}
+  const find=$("search").value.trim().toLowerCase();
+  const shown=[...chats].sort((a,b)=>b.at-a.at).filter(c=>!find||(c.title+" "+c.msgs.map(m=>m.text).join(" ")).toLowerCase().includes(find));
+  if(!shown.length)ul.append(el("li",{id:"empty",textContent:"no chats match"}));
+  shown.forEach(c=>{
+    const open=el("button",{className:"open",textContent:c.title,title:c.title});
+    if(c.id===current)open.setAttribute("aria-current","true");
+    open.onclick=()=>{current=c.id;saveChats();render();closeSide()};
+    const del=el("button",{className:"del",textContent:"×"});
+    del.setAttribute("aria-label","delete chat: "+c.title);
+    del.onclick=()=>{if(!confirm(`delete "${c.title}"?`))return;chats=chats.filter(x=>x!==c);if(current===c.id)current=null;saveChats();render()};
+    ul.append(el("li",{},open,del));
+  });
+}
+$("search").oninput=renderList;
+$("new").onclick=()=>{current=null;saveChats();render();closeSide();q.focus()};
+
+// ---------- drawing answers ----------
+const CODE_START=/^\s*(def |class |import |from \S+ import |@\w|<!?[a-zA-Z]|function\b|const |let |var |#include|fn |[.#]?[\w-]+\s*\{)/;
+function guessLang(t){
+  if(/^\s*</.test(t))return"html";
+  if(/^\s*(function\b|const |let |var )|=>/.test(t))return"javascript";
+  if(/^\s*[.#]?[\w-]+\s*\{[^}]*:/.test(t))return"css";
+  return"python";
+}
+const ICONS={copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',
+  done:'<path d="M4 12.5l5 5L20 6.5"/>',failed:'<path d="M6 6l12 12M18 6L6 18"/>',
+  retry:'<path d="M20 12a8 8 0 1 1-2.4-5.7L20 8.6"/><path d="M20 3.5v5.1h-5.1"/>',
+  good:'<path d="M7 11v9H4a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3l4-8a2.5 2.5 0 0 1 2.5 2.5V9h5.3a2 2 0 0 1 2 2.3l-1.2 7a2 2 0 0 1-2 1.7H7"/>',
+  bad:'<path d="M17 13V4h3a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-3l-4 8a2.5 2.5 0 0 1-2.5-2.5V15H5.2a2 2 0 0 1-2-2.3l1.2-7a2 2 0 0 1 2-1.7H17"/>',
+  context:'<path d="M8 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h2M16 4h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-2M8.500 9h7M8.500 12h7M8.500 15h4"/>',
+  teach:'<path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 3L8 18.8 4 20z"/><path d="M14 6.5l3.5 3.5"/>'};
+function setIcon(b,icon,label){   // the words stay as a tooltip and for screen readers
+  b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[icon]}</svg>`;b.title=label;b.setAttribute("aria-label",label);return b;
+}
+const iconBtn=(icon,label=icon)=>setIcon(el("button",{type:"button",className:"small-btn"}),icon,label);
+function copyBtn(get){
+  const b=iconBtn("copy");
+  b.onclick=async()=>{try{await navigator.clipboard.writeText(get());setIcon(b,"done","copied")}catch{setIcon(b,"failed","couldn't copy")}setTimeout(()=>setIcon(b,"copy","copy"),1500)};
+  return b;
+}
+function codeBox(code,lang){
+  const tools=el("span",{className:"tools-row"},copyBtn(()=>code)),box=el("div",{className:"code"},el("header",{},el("span",{textContent:lang||"code"}),tools),el("pre",{},el("code",{textContent:code})));
+  const out=el("div",{className:"out"});out.hidden=true;box.append(out);
+  if(!WEB&&on("run")&&(lang==="python"||lang==="py")){   // runs in moth's sandbox on your mac: risky code is refused
+    const run=el("button",{type:"button",className:"small-btn",textContent:"run"});
+    run.onclick=async()=>{
+      out.hidden=false;out.className="out";out.textContent="running...";
+      try{
+        const r=await(await fetch("/run",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code})})).json();
+        out.className="out"+(r.ok?"":" err");out.replaceChildren(el("b",{textContent:r.ok?"output":"didn't work"}),r.output);
+      }catch{out.textContent="couldn't reach plm. is python3 chat.py running?"}
+    };
+    tools.prepend(run);
+  }
+  if(lang==="html"){   // shown in a sealed-off frame that can't touch this page
+    const prev=el("button",{type:"button",className:"small-btn",textContent:"preview"});
+    prev.onclick=()=>{
+      if(!out.hidden){out.hidden=true;prev.textContent="preview";return}
+      const f=el("iframe",{title:"html preview"});f.setAttribute("sandbox","allow-scripts");f.srcdoc=code;
+      out.className="out";out.replaceChildren(el("b",{textContent:"preview"}),f);out.hidden=false;prev.textContent="hide preview";
+    };
+    tools.prepend(prev);
+  }
+  return box;
+}
+function formatted(text){   // **bold** and `code`; built as elements, so nothing moth writes can run as html
+  const p=el("p");
+  text.split(/(\*\*[^*\n]+\*\*|`[^`\n]+`)/).forEach((t,i)=>p.append(i%2?el(t[0]==="`"?"code":"strong",{textContent:t[0]==="`"?t.slice(1,-1):t.slice(2,-2)}):t));
+  return p;
+}
+function fillAnswer(box,text){   // plain text as paragraphs; ``` fences or code-looking answers as code boxes
+  box.innerHTML="";
+  const parts=text.split(/```(\w*)\n?([\s\S]*?)(?:```|$)/);
+  if(parts.length===1&&CODE_START.test(text)){box.append(codeBox(text.trim(),guessLang(text)));return}
+  for(let i=0;i<parts.length;i+=3){
+    if(parts[i].trim())box.append(formatted(parts[i].trim()));
+    if(i+2<parts.length)box.append(codeBox(parts[i+2].replace(/\n$/,""),parts[i+1]));
+  }
+}
+function thinkingBox(){
+  const label=el("span",{className:"label",textContent:"Thinking"});
+  const sum=el("summary",{},el("span",{className:"spark",textContent:"✻"}),label,el("span",{className:"chev",textContent:"›"}));
+  const before=el("div",{className:"steps"}),ideas=el("div",{className:"ideas"}),after=el("div",{className:"steps"});
+  const d=el("details",{className:"thinking"},sum,el("div",{className:"think-body"},before,ideas,after));
+  return{
+    el:d,
+    live(){d.classList.add("live")},
+    status(t){label.textContent=t},
+    step(t){before.append(el("p",{textContent:t}))},       // thoughts before writing
+    stepAfter(t){after.append(el("p",{textContent:t}))},   // thoughts judging the answers
+    ideas(list,live){   // strings while writing, idea objects when done
+      ideas.innerHTML="";
+      if(list.length<2)return;
+      list.forEach((it,i)=>{
+        const head=el("div",{className:"idea-head",textContent:`answer ${i+1}`+(live?" · writing...":" · "+it.why.join(", "))});
+        if(it.picked)head.append(el("b",{textContent:" · picked"}));
+        ideas.append(el("div",{className:"idea"+(it.picked?" picked":"")},head,el("pre",{textContent:(live?it:it.text)||"..."})));
+      });
+    },
+    finish(secs,tool){d.classList.remove("live");label.textContent=tool?"Used a built-in tool":`Thought for ${Math.max(1,Math.round(secs))}s`;d.open=settings.keepOpen}
+  };
+}
+function feedback(body){return fetch("/feedback",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})}
+function showContext(c){   // exactly what the model was given for that answer
+  const pct=c.tokens/c.limit*100;
+  $("ctxInfo").textContent=`Everything plm read before answering: ${c.tokens.toLocaleString()} of ${c.limit.toLocaleString()} tokens (${pct<1?"under 1":Math.round(pct)}%). A token is a piece of a word.`;
+  $("ctxBar").style.width=Math.min(100,pct)+"%";$("ctxText").textContent=c.text;$("ctx").showModal();
+}
+function actions(m,question,last){
+  const row=el("div",{className:"actions"},copyBtn(()=>m.text));
+  if(last){const b=iconBtn("retry");b.classList.add("retry");b.onclick=()=>{if(!busy)ask(null)};row.append(b)}
+  if(!WEB&&question&&m.model!=="1.0"){   // lessons are saved by chat.py
+    for(const kind of["good","bad"]){
+      const b=iconBtn(kind,kind+" answer");
+      b.setAttribute("aria-pressed",m.rating===kind);
+      b.onclick=async()=>{
+        try{await feedback({question,answer:m.text,rating:kind})}catch{return}
+        m.rating=kind;saveChats();row.querySelectorAll("[aria-pressed]:not(.teach-btn)").forEach(x=>x.setAttribute("aria-pressed",x===b));
+      };
+      row.append(b);
+    }
+    const teach=iconBtn("teach",m.taught?"taught: teach again":"teach plm a better answer");teach.classList.add("teach-btn");teach.setAttribute("aria-pressed",!!m.taught);
+    teach.onclick=()=>{
+      if(row.nextElementSibling?.classList.contains("teach")){row.nextElementSibling.remove();return}
+      const box=el("textarea",{rows:4,value:m.taught||m.text});box.setAttribute("aria-label","what plm should have said");
+      const note=el("span",{textContent:"what should plm have said? it learns this next time you run python3 learn.py"});
+      const save=el("button",{type:"button",className:"save",textContent:"save lesson"}),cancel=el("button",{type:"button",textContent:"cancel"});
+      const form=el("div",{className:"teach"},note,box,el("div",{},save,cancel));
+      cancel.onclick=()=>form.remove();
+      save.onclick=async()=>{
+        if(!box.value.trim())return;
+        try{await feedback({question,answer:m.text,rating:"teach",correction:box.value.trim()})}catch{note.textContent="couldn't save. is python3 chat.py running?";return}
+        m.taught=box.value.trim();saveChats();teach.setAttribute("aria-pressed",true);
+        note.textContent="saved. run python3 learn.py in this folder to teach it.";save.remove();cancel.textContent="close";
+      };
+      row.after(form);box.focus();
+    };
+    row.append(teach);
+  }
+  if(m.ctx){const b=iconBtn("context","see full context");b.onclick=()=>showContext(m.ctx);row.append(b)}
+  row.append(el("span",{textContent:"plm "+(m.model||"2.0")+(m.tps?` · ${m.tps.toFixed(0)} tokens/s`:"")}));
+  return row;
+}
+// what plm reads: your message, with what was found in the pictures and files first
+const fullText=m=>(m.files||[]).filter(f=>f.note).map(f=>f.kind==="image"?`I'm showing you a picture. This is what is in it: ${f.note}`:`This is the file ${f.name}:\n${f.note}`)
+  .join("\n\n").slice(0,7000)+(m.files?.length?"\n\n":"")+(m.text||(m.files?.[0]?.kind==="image"?"What is in the picture?":"What is this file about?"));
+function fileChip(f,remove){
+  const chip=el("div",{className:"file",title:f.name},f.thumb?el("img",{src:f.thumb,alt:""}):el("i",{textContent:(f.name.split(".").pop()||"file").slice(0,4).toUpperCase()}),el("span",{textContent:f.name}));
+  if(remove){const b=el("button",{type:"button",textContent:"×",onclick:remove});b.setAttribute("aria-label","Remove "+f.name);chip.append(b)}
+  return chip;
+}
+const drawYou=m=>{const d=el("div",{className:"you",textContent:m.text});if(m.files?.length)d.append(el("div",{className:"files"},...m.files.map(f=>fileChip(f))));return d};
+function drawMoth(m,question,last){
+  const turn=el("div",{className:"turn"});
+  if(m.steps&&m.steps.length){
+    const t=thinkingBox(),split=m.split??m.steps.length;
+    m.steps.slice(0,split).forEach(s=>t.step(s));
+    t.ideas(m.ideas||[],false);
+    m.steps.slice(split).forEach(s=>t.stepAfter(s));
+    t.finish(m.secs||1,m.tool);t.el.open=false;turn.append(t.el);
+  }
+  const box=el("div",{className:"answer"});fillAnswer(box,m.text);
+  turn.append(box,actions(m,question,last));
+  log.append(turn);
+}
+function render(){
+  renderList();
+  log.innerHTML="";
+  const c=chatNow();
+  app.classList.toggle("empty",!c||!c.msgs.length);
+  if(!c||!c.msgs.length){
+    const home=el("div",{id:"home"});
+    if(settings.drawing){const art=el("pre",{id:"moth",textContent:ART});art.setAttribute("aria-label","moth");home.append(art)}
+    home.append(el("p",{id:"hello",textContent:hello()+(settings.name==="user"?"":", "+settings.name)}));
+    log.append(home);
+    return;
+  }
+  c.msgs.forEach((m,i)=>m.who==="you"?log.append(drawYou(m)):drawMoth(m,c.msgs[i-1]&&fullText(c.msgs[i-1]),i===c.msgs.length-1));
+  toBottom();
+}
+const nearBottom=()=>log.scrollHeight-log.scrollTop-log.clientHeight<140;
+const toBottom=()=>{log.scrollTop=log.scrollHeight};
+
+// ---------- ascii glow around the message box ----------
+const glow=$("glow"),wrap=$("wrap"),GLYPHS=" .·:-=+*#%@";
+const calm=matchMedia("(prefers-reduced-motion: reduce)");
+let energy=0,glowTimer=0,cellW=7.2;
+function measure(){const probe=el("span",{textContent:"M".repeat(20)});probe.style.cssText="font:12px var(--mono);position:absolute;visibility:hidden";document.body.append(probe);cellW=probe.getBoundingClientRect().width/20||7.2;probe.remove()}
+measure();document.fonts.ready.then(measure);   // again once the font has arrived, which has its own width
+function drawGlow(){
+  const cols=Math.ceil(glow.clientWidth/cellW),rows=Math.ceil(glow.clientHeight/12);
+  const mx=Math.round(34/cellW),my=2;   // how many cells of glow sit outside the box on each side
+  let out="";
+  for(let r=0;r<rows;r++){
+    for(let c=0;c<cols;c++){
+      const dx=Math.min(c,cols-1-c),dy=Math.min(r,rows-1-r);
+      if(dx>=mx&&dy>=my){out+=" ";continue}   // under the box: hidden anyway
+      const near=dy>=my?dx/mx:dx>=mx?dy/my:Math.min(dx/mx,dy/my);   // 0 at the outer edge, 1 next to the box
+      const p=Math.pow(near,2)*(0.3+0.7*energy)*Math.random();
+      out+=GLYPHS[Math.min(GLYPHS.length-1,Math.floor(p*GLYPHS.length*1.3))];
+    }
+    out+="\n";
+  }
+  glow.textContent=out;
+}
+function glowLoop(){
+  const focused=document.activeElement===q;
+  energy=Math.max(focused?0.25:0,energy*0.9);
+  drawGlow();
+  if(calm.matches||(!focused&&energy<0.02)){glowTimer=0;return}
+  glowTimer=setTimeout(glowLoop,90);
+}
+function wakeGlow(boost){
+  if(!settings.glow){wrap.classList.remove("glowing");return}
+  energy=Math.min(1,energy+boost);
+  wrap.classList.add("glowing");
+  if(!glowTimer)glowLoop();
+}
+
+// ---------- talking ----------
+const q=$("q"),send=$("send");
+let pending=[];   // pictures and files waiting to be sent
+const canSend=()=>{send.disabled=!busy&&!q.value.trim()&&!pending.length};
+q.addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&(settings.enterSends?!e.shiftKey:(e.metaKey||e.ctrlKey))){e.preventDefault();if(!busy)$("f").requestSubmit()}
+});
+q.addEventListener("input",()=>{q.style.height="auto";q.style.height=q.scrollHeight+"px";canSend();wakeGlow(0.3)});
+q.addEventListener("focus",()=>wakeGlow(0.4));
+q.addEventListener("blur",()=>wrap.classList.remove("glowing"));
+function setBusy(ctrl){busy=ctrl;send.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${ctrl?'<rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/>':'<path d="M12 19V5M6 11l6-6 6 6"/>'}</svg>`;send.setAttribute("aria-label",ctrl?"stop":"send");canSend()}
+
+$("f").onsubmit=e=>{
+  e.preventDefault();
+  if(busy){busy.abort();return}   // the send button is a stop button while moth writes
+  const text=q.value.trim();if(!text&&!pending.length)return;
+  const files=pending;pending=[];showPending();stopMic();
+  q.value="";q.style.height="auto";wakeGlow(0.6);
+  ask(text,files);
+};
+// who plm is: always the same answer, whichever model is picked. The older ones were trained under another name, or can't say.
+const HI="(?:(?:hi|hey|hello|yo|ok|so|well)[\\s,!.]*(?:there|plm|moth)?[\\s,!.]*)?";
+const WHO=new RegExp(`^${HI}(?:(?:who|what)(?: exactly)? (?:are|r) (?:you|u)|who(?:'?s| is) this|(?:what'?s|what is|whats) (?:your|ur) name|introduce yourself|tell me about yourself|do you have a name)[\\s?!.]*$`,"i");
+const MAKER=new RegExp(`^${HI}(?:who|what company|which company) (?:made|built|created|trained|developed) (?:you|u)[\\s?!.]*$`,"i");
+function identity(text,model){
+  if(WHO.test(text))return`i'm plm ${model}, by rigg plop labs.`;
+  if(MAKER.test(text))return"i was made by rigg plop labs."+(model[0]==="3"?" underneath, i'm built on lfm2.5 by liquid ai.":" i was trained from scratch.");
+}
+async function ask(text,files=[]){   // text=null: retry, writing a new answer to the last question
+  let c=chatNow();
+  if(text===null){
+    if(!c||c.msgs.at(-1)?.who!=="moth")return;
+    c.msgs.pop();text=c.msgs.at(-1).text;files=c.msgs.at(-1).files||[];
+  }else{
+    if(!c){c={id:Date.now().toString(36),title:(text||files[0].name).split("\n")[0].slice(0,40),msgs:[],at:Date.now(),named:false};chats.push(c);current=c.id}
+    c.msgs.push({who:"you",text,files});
+  }
+  const history=c.msgs.slice(0,-1).filter((m,i,a)=>!m.failed&&!a[i+1]?.failed).slice(-10).map(m=>[m.who,m.who==="you"?fullText(m):m.text]);   // error messages aren't part of the chat
+  c.at=Date.now();saveChats();render();
+  const ctrl=new AbortController();setBusy(ctrl);
+
+  const model=settings.model,n=WEB||model==="1.0"?1:LEVELS[think.value][0],started=performance.now();
+  const t=thinkingBox();t.live();t.el.open=true;
+  const box=el("div",{className:"answer"});
+  const turn=el("div",{className:"turn"},t.el,box);log.append(turn);toBottom();
+  const moth={who:"moth",model,text:"",steps:[],split:0,ideas:[],secs:0};
+  let writing=false;   // true once moth starts writing its answers
+  const speed=el("div",{className:"actions"},el("span"));turn.append(speed);
+  const handle=ev=>{
+    const stick=nearBottom();
+    if(ev.tps){moth.tps=ev.tps;speed.firstChild.textContent=ev.tps.toFixed(0)+" tokens/s"}
+    if(ev.type==="status")t.status(ev.text);
+    if(ev.type==="context")moth.ctx={text:ev.text,tokens:ev.tokens,limit:ev.limit};
+    if(ev.type==="step"){
+      moth.steps.push(ev.text);
+      if(writing)t.stepAfter(ev.text);else{t.step(ev.text);moth.split=moth.steps.length}
+      if(/built-in tools/.test(ev.text))moth.tool=true;
+    }else if(ev.type==="ideas"){
+      writing=true;
+      if(n===1)fillAnswer(box,ev.ideas[0]);   // thinking off: watch the answer being written
+      else t.ideas(ev.ideas,true);
+    }else if(ev.type==="done"){
+      writing=true;moth.text=ev.reply;moth.ideas=ev.ideas||[];
+      t.ideas(moth.ideas,false);fillAnswer(box,ev.reply);
+    }
+    if(stick)toBottom();
+  };
+  const mine=c.msgs.at(-1);
+  try{
+    for(const f of files)if(!f.note){   // a retry doesn't need to look again
+      const eyes=await import("./eyes.js"),status=t=>handle({type:"status",text:t});
+      f.note=f.kind==="image"?await eyes.look(f.data,text,status):await eyes.readPdf(f.data);
+      if(ctrl.signal.aborted)throw new Error("stopped");
+    }
+    for(const f of files)delete f.data;   // the full picture is only kept until it's been looked at
+    saveChats();
+    const sent=fullText(mine);
+    const me=!files.length&&identity(text.trim(),model);
+    if(me)handle({type:"done",reply:me,ideas:[]});
+    else if(WEB)await(await import("./brain.js")).think(history,sent,handle,ctrl.signal);
+    else{
+    const r=await fetch("/say",{method:"POST",signal:ctrl.signal,headers:{"Content-Type":"application/json"},body:JSON.stringify({text:sent,drafts:n,history,model,off:settings.off})});
+    if(!r.ok||!r.body)throw new Error("down");
+    const reader=r.body.getReader(),dec=new TextDecoder();let buf="";
+    for(;;){
+      const{value,done}=await reader.read();if(done)break;
+      buf+=dec.decode(value,{stream:true});
+      let i;while((i=buf.indexOf("\n"))>=0){const l=buf.slice(0,i);buf=buf.slice(i+1);if(l.trim())handle(JSON.parse(l))}
+    }
+    }
+    if(!moth.text)throw new Error("down");
+  }catch(e){
+    if(ctrl.signal.aborted)moth.text=moth.text||(box.textContent.trim()+" (stopped)").trim();
+    else{moth.failed=true;moth.text=WEB||e.plain?e.message:"my brain isn't connected. is python3 chat.py running?";moth.steps=[];t.el.remove()}
+    fillAnswer(box,moth.text);
+  }
+  moth.secs=(performance.now()-started)/1000;
+  if(moth.steps.length)t.finish(moth.secs,moth.tool);else t.el.remove();
+  speed.remove();
+  for(const m of c.msgs)delete m.ctx;   // only the newest is kept: each one repeats the whole chat
+  c.msgs.push(moth);c.at=Date.now();saveChats();renderList();
+  turn.append(actions(moth,fullText(mine),true));   // with what was in the picture or file, so a lesson makes sense later
+  log.querySelectorAll(".retry").forEach(b=>{if(!turn.contains(b))b.remove()});   // only the newest answer can be retried
+  if(on("names")&&c.named===false&&(files.length||text.trim().split(/\s+/).length>2)&&!moth.failed&&!ctrl.signal.aborted)await nameChat(c,text||"What is in "+files[0].name+"?",moth.text);   // a "hi" says nothing about the chat, so it waits for a real message
+  setBusy(null);q.focus();
+}
+async function nameChat(c,question,reply){   // the first words you typed stay as the name if this doesn't work out
+  try{
+    const title=WEB?await(await import("./brain.js")).title(question,reply)
+      :(await(await fetch("/title",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question,reply})})).json()).title;
+    if(title){c.title=title;c.named=true;saveChats();renderList()}
+  }catch{}
+}
+
+// ---------- pictures & files ----------
+const TEXT_FILE=/^text\/|json|xml|javascript|csv|yaml|x-sh/,TEXT_NAME=/\.(txt|md|csv|tsv|json|js|ts|jsx|tsx|py|html?|css|xml|ya?ml|toml|ini|log|sh|c|h|cpp|java|go|rs|rb|php|swift|lua|luau|sql)$/i;
+function showPending(){$("pending").replaceChildren(...pending.map(f=>fileChip(f,()=>{pending=pending.filter(x=>x!==f);showPending();q.focus()})));canSend()}
+let noteTimer=0;
+function note(t){$("fine").textContent=t;clearTimeout(noteTimer);noteTimer=setTimeout(applyLook,5000)}
+async function shrink(file,size){   // drawn again at a smaller size, which also turns every picture type into a plain jpeg
+  const url=URL.createObjectURL(file),img=new Image();
+  try{
+    img.src=url;await img.decode();
+    const s=Math.min(1,size/Math.max(img.naturalWidth,img.naturalHeight)),c=el("canvas",{width:Math.max(1,img.naturalWidth*s),height:Math.max(1,img.naturalHeight*s)}),x=c.getContext("2d");
+    x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+    return c.toDataURL("image/jpeg",.85);
+  }finally{URL.revokeObjectURL(url)}
+}
+async function addFiles(list){
+  if(!on("files")){note("Pictures and files are turned off in Settings, under Tools.");return}
+  for(const file of list){
+    if(pending.length>=4){note("Four files at a time is the most plm can handle.");break}
+    if(file.size>20e6){note(`${file.name} is too big. The limit is 20 MB.`);continue}
+    const f={name:file.name||"picture"};
+    try{
+      if(file.type.startsWith("image/"))Object.assign(f,{kind:"image",thumb:await shrink(file,120),data:await shrink(file,1024)});
+      else if(file.type==="application/pdf")Object.assign(f,{kind:"pdf",data:new Uint8Array(await file.arrayBuffer())});
+      else if(TEXT_FILE.test(file.type)||TEXT_NAME.test(f.name)){const t=(await file.text()).trim();if(!t){note(`${f.name} is empty.`);continue}Object.assign(f,{kind:"text",note:t.slice(0,6000)})}
+      else{note(`plm can't read ${f.name}. Try a picture, a PDF, or a text or code file.`);continue}
+    }catch{note(`plm couldn't open ${f.name}.`);continue}
+    pending.push(f);showPending();
+  }
+  q.focus();
+}
+$("attach").onclick=()=>$("picker").click();
+$("picker").onchange=e=>{addFiles([...e.target.files]);e.target.value=""};
+q.addEventListener("paste",e=>{const f=[...e.clipboardData.files];if(f.length){e.preventDefault();addFiles(f)}});
+addEventListener("dragover",e=>{if([...e.dataTransfer.types].includes("Files")){e.preventDefault();document.body.classList.add("dropping")}});
+addEventListener("dragleave",e=>{if(!e.relatedTarget)document.body.classList.remove("dropping")});
+addEventListener("drop",e=>{document.body.classList.remove("dropping");if(e.dataTransfer.files.length){e.preventDefault();addFiles([...e.dataTransfer.files])}});
+
+// ---------- voice typing ----------
+const Speech=DESKTOP?null:window.SpeechRecognition||window.webkitSpeechRecognition,mic=$("mic");   // the mac app has no speech service, so it listens with its own small model
+const canHear=!!Speech||DESKTOP;
+let hearing=null;
+$("micInfo").textContent=DESKTOP?"Turned into words on this Mac. The first time downloads an 80 MB speech model.":Speech?"Uses your browser's speech service, which may send the sound to its maker (Google or Apple)":"This browser doesn't support it. Try Chrome, Edge or Safari.";
+function stopMic(){if(hearing){hearing.onresult=null;hearing.stop();hearing=null}mic.setAttribute("aria-pressed",false)}
+async function record(){   // for the mac app: records until you click again, then writes it out
+  let stream;
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch{note("plm isn't allowed to use the microphone. You can change that in System Settings, under Privacy & Security.");return}
+  const rec=hearing=new MediaRecorder(stream),parts=[];
+  rec.ondataavailable=e=>parts.push(e.data);
+  rec.onstop=async()=>{
+    stream.getTracks().forEach(t=>t.stop());
+    if(!rec.keep)return;
+    mic.disabled=true;
+    try{
+      const said=await(await import("./eyes.js")).hear(new Blob(parts,{type:rec.mimeType}),note);
+      if(said){q.value+=(q.value&&!/\s$/.test(q.value)?" ":"")+said;q.dispatchEvent(new Event("input"));note("")}else note("plm didn't hear anything.");
+    }catch(e){note(e.plain?e.message:"plm couldn't turn that into words.")}
+    mic.disabled=false;q.focus();
+  };
+  rec.start();mic.setAttribute("aria-pressed",true);note("Listening. Click the microphone again when you're done.");
+}
+mic.onclick=async()=>{
+  if(hearing){hearing.keep=true;return stopMic()}
+  if(DESKTOP)return record();
+  const h=hearing=new Speech(),before=q.value&&!/\s$/.test(q.value)?q.value+" ":q.value;
+  h.lang=navigator.language;h.continuous=h.interimResults=true;
+  mic.setAttribute("aria-pressed",true);
+  try{if(await Speech.available?.({langs:[h.lang],processLocally:true})==="available")h.processLocally=true}catch{}   // stays on your computer where the browser can do that
+  if(hearing!==h)return;   // turned off again while checking
+  h.onresult=e=>{q.value=before+[...e.results].map(r=>r[0].transcript).join("").trimStart();q.dispatchEvent(new Event("input"))};
+  h.onerror=e=>note(e.error==="not-allowed"||e.error==="service-not-allowed"?"plm isn't allowed to use the microphone. You can change that in your browser's settings.":e.error==="no-speech"?"plm didn't hear anything.":"Voice typing stopped: "+e.error+".");
+  h.onend=()=>{if(hearing===h)stopMic();q.focus()};
+  try{h.start()}catch{stopMic();note("Voice typing couldn't start.")}
+};
+setBusy(null);applyTools();
+
+// ---------- small screens & keys ----------
+const side=$("side"),menuBtn=$("menuBtn");
+function closeSide(){side.classList.remove("shown");menuBtn.setAttribute("aria-expanded","false")}
+menuBtn.onclick=()=>{const s=side.classList.toggle("shown");menuBtn.setAttribute("aria-expanded",s)};
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){closeSide();openMenu(false)}
+  if(e.altKey&&!e.metaKey&&!e.ctrlKey&&e.code==="KeyN"&&!$("settings").open){e.preventDefault();$("new").click()}   // browsers keep cmd+n for a new window
+});
+$("newKey").textContent=/Mac|iPhone|iPad/.test(navigator.platform)?"⌥ N":"Alt N";
+
+render();
+
+// ---------- signing in: everything stays on this device ----------
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function scramble(password,salt){   // the password itself is never saved, only this
+  const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveBits"]);
+  return b64(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt,iterations:600000},key,256));
+}
+function enter(id,info){
+  if(!Object.hasOwn(ACCOUNTS,id)){
+    const first=!Object.keys(ACCOUNTS).length;
+    ACCOUNTS[id]=info;
+    if(!disk.set("plm.accounts",ACCOUNTS)){$("loginMsg").textContent="This browser isn't letting plm save anything.";return}
+    if(first)for(const k of["moth.chats","moth.settings","moth.think","moth.current"]){   // chats from before there were accounts go to the first one
+      const old=localStorage.getItem(k);if(old!==null&&localStorage.getItem(id+"|"+k)===null)try{localStorage.setItem(id+"|"+k,old);localStorage.removeItem(k)}catch{}
+    }
+  }
+  disk.set("plm.me",id);location.reload();
+}
+$("loginForm").onsubmit=async e=>{
+  e.preventDefault();
+  const email=$("email").value.trim().toLowerCase(),password=$("password").value,id="email:"+email,go=$("go");
+  go.disabled=true;$("loginMsg").textContent="";
+  const known=Object.hasOwn(ACCOUNTS,id)&&ACCOUNTS[id];
+  const salt=known?bytes(known.salt):crypto.getRandomValues(new Uint8Array(16)),hash=await scramble(password,salt);
+  if(known&&hash!==known.hash){$("loginMsg").textContent="That password isn't right.";$("password").select();go.disabled=false;return}
+  enter(id,known||{email,name:email.split("@")[0],salt:b64(salt),hash});
+};
+function startGoogle(){   // google's own button. it checks who you are, and plm only keeps your name and email here
+  const s=el("script",{src:"https://accounts.google.com/gsi/client",async:true});
+  s.onload=()=>{
+    google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:({credential})=>{
+      const p=JSON.parse(new TextDecoder().decode(bytes(credential.split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))));
+      enter("google:"+p.sub,{email:p.email,name:p.given_name||p.name});
+    }});
+    google.accounts.id.renderButton($("google"),{theme:"outline",size:"large",width:360,text:"continue_with"});
+    $("googleBox").hidden=$("or").hidden=false;
+  };
+  document.head.append(s);
+}
+if(account){
+  $("whoami").textContent=account.email;
+  $("signOut").onclick=()=>{localStorage.removeItem("plm.me");location.reload()};
+  $("deleteAccount").onclick=()=>{
+    if(!confirm(`Delete ${account.email} and all its chats from this device? This can't be undone.`))return;
+    for(const k of Object.keys(localStorage))if(k.startsWith(ME+"|"))localStorage.removeItem(k);
+    delete ACCOUNTS[ME];disk.set("plm.accounts",ACCOUNTS);localStorage.removeItem("plm.me");location.reload();
+  };
+}else{
+  document.body.classList.add("signed-out");$("loginArt").textContent=ART;$("email").focus();
+  if(GOOGLE_CLIENT_ID&&!DESKTOP)startGoogle();   // google doesn't allow its sign-in inside desktop apps like this one
+}
+</script></html>

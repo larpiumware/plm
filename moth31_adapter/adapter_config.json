@@ -1,0 +1,41 @@
+{
+ "adapter_path": "moth31_adapter",
+ "batch_size": 4,
+ "clear_cache_threshold": 0,
+ "data": "data/moth3",
+ "fine_tune_type": "lora",
+ "grad_accumulation_steps": 1,
+ "grad_checkpoint": false,
+ "iters": 1000,
+ "learning_rate": 8e-05,
+ "lora_parameters": {
+  "rank": 32,
+  "scale": 1.5,
+  "dropout": 0.05
+ },
+ "lr_schedule": null,
+ "mask_prompt": true,
+ "max_seq_length": 1024,
+ "model": "LiquidAI/LFM2.5-350M",
+ "num_layers": -1,
+ "optimizer": "adam",
+ "optimizer_config": {
+  "adam": {},
+  "adamw": {},
+  "muon": {},
+  "sgd": {},
+  "adafactor": {}
+ },
+ "project_name": null,
+ "report_to": null,
+ "resume_adapter_file": null,
+ "save_every": 500,
+ "seed": 0,
+ "steps_per_eval": 250,
+ "steps_per_report": 25,
+ "test": false,
+ "test_batches": 500,
+ "train": true,
+ "trust_remote_code": false,
+ "val_batches": 10
+}
