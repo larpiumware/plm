@@ -1,6 +1,6 @@
 # plm
 
-A small AI by Rigg Plop Labs that runs on your own computer.
+A small AI by RiggPlop Labs (not an actual company that runs in your browser using WebGPU.
 
 It chats, writes code, and looks at pictures and files.
 
@@ -20,6 +20,6 @@ More in the [guide](GUIDE.md).
 
 ## Credits
 
-Built on [LFM2.5](https://huggingface.co/LiquidAI/LFM2.5-350M) by Liquid AI.
+Built on (aka post trained on) [LFM2.5](https://huggingface.co/LiquidAI/LFM2.5-350M) by Liquid AI.
 
 The code is under the MIT License. The model files (`moth3*_adapter/` and `docs/model/`) are under Liquid AI's [license](docs/model/moth3/LICENSE).
