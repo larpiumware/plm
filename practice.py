@@ -1,10 +1,10 @@
 """Practice problems for Moth 3.1. Every answer here was checked: code was run against a known solution,
 facts agree with an answer a person wrote, and puzzles are made by code that knows the answer."""
-import ast, json, random, re, subprocess, sys, tempfile, warnings
+import ast, json, random, re, subprocess, warnings
 from concurrent.futures import ThreadPoolExecutor
 import eval as main_test, eval_fresh
 from eval import check_python
-from sandbox import unsafe
+from sandbox import isolated, unsafe
 
 warnings.simplefilter("ignore", SyntaxWarning)   # some of the example code has sloppy text in it
 INPUTS = [[(n,) for n in (0, 1, 2, 5, 7, 12, 30)], [(s,) for s in ("hello", "", "a", "Racecar", "the quick brown fox", "42")],
@@ -44,13 +44,11 @@ def solve(d):
     if len(funcs) != 1 or not 1 <= len(funcs[0].args.args) <= 3 or funcs[0].args.defaults:
         return None
     name, n = funcs[0].name, len(funcs[0].args.args)
-    with tempfile.TemporaryDirectory() as tmp:
-        try:
-            r = subprocess.run([sys.executable, "-I", "-c", SOLVE], input=json.dumps([code, name, [g for g in INPUTS if len(g[0]) == n]]),
-                               capture_output=True, text=True, timeout=3, cwd=tmp)
-            tests = json.loads(r.stdout.splitlines()[-1])
-        except (subprocess.TimeoutExpired, ValueError, IndexError):
-            return None
+    try:
+        r = isolated(SOLVE, json.dumps([code, name, [g for g in INPUTS if len(g[0]) == n]]), timeout=3)
+        tests = json.loads(r.stdout.splitlines()[-1])
+    except (subprocess.TimeoutExpired, ValueError, IndexError):
+        return None
     if len(tests) < 3 or len({json.dumps(w) for _, w in tests}) < 2:   # a function that always says the same proves nothing
         return None
     return f"{d['instruction'].strip().rstrip('.')}. Call the function {name}.", name, tests

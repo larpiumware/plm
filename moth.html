@@ -1,6 +1,7 @@
 <!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>plm</title>
+<meta name="description" content="plm is a small AI that runs in your browser. It chats, writes code and reads pictures and files.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f1f1e'/%3E%3Cpath d='M16 6v20M7.3 11l17.4 10M24.7 11L7.3 21' stroke='%23e8c66a' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
 @font-face{font-family:Charon;src:url(fonts/charon-400.woff2);font-weight:400;font-display:swap}
@@ -194,6 +195,24 @@ textarea:focus-visible{outline:0}
 #login .or::before,#login .or::after{content:"";flex:1;height:1px;background:var(--line)}
 #login p{color:var(--dim);font-size:.8rem;text-align:center}
 [hidden]{display:none!important}
+#login .back{color:var(--dim);font-size:.88rem;text-align:center}
+
+/* ---------- the website's first page ---------- */
+#front{position:fixed;inset:0;z-index:11;display:none;flex-direction:column;overflow:auto;background:var(--bg);padding:clamp(20px,4vw,48px)}
+.front #front{display:flex;visibility:visible}
+.front #login{display:none}
+#front a{color:inherit;text-underline-offset:.25em}
+#front header,#front footer{width:100%;max-width:1120px;margin:0 auto;display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px 24px}
+#front header b{font-size:1.25rem;font-weight:700}
+#front footer{color:var(--dim);font-size:.88rem}
+.hero{flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:32px clamp(32px,6vw,96px);width:100%;max-width:1120px;margin:0 auto;padding:40px 0}
+.hero h1{font:500 clamp(2rem,4.6vw,3.5rem)/1.12 var(--ui);letter-spacing:-.02em;max-width:13em;text-wrap:balance}
+.hero p{max-width:34em;margin-top:20px;font-size:1.1rem}
+.hero #needs{color:var(--dim);font-size:.88rem;margin-top:16px}
+#front .start{display:inline-block;margin-top:32px;background:var(--lamp);color:var(--bg);border-radius:11px;padding:12px 22px;font-weight:700;text-decoration:none}
+#frontArt{--x:85%;--y:0%;font:clamp(9px,min(1.9vh,1.55vw),17px)/1.1 var(--mono);white-space:pre;color:transparent;-webkit-background-clip:text;background-clip:text;
+  background-image:radial-gradient(circle 22em at var(--x) var(--y),var(--lamp),color-mix(in srgb,var(--lamp) 28%,var(--bg)))}   /* the pointer is the lamp */
+@media (max-width:760px){.hero{grid-template-columns:minmax(0,1fr);align-content:center;padding:32px 0}#frontArt{order:-1;font-size:9px;width:fit-content}}
 #modelMenu h4{font:500 .72rem var(--ui);color:var(--dim);padding:10px 10px 4px;border-top:1px solid var(--line);margin-top:6px}
 .plain-btn{border:1px solid var(--line);border-radius:9px;padding:7px 14px;white-space:nowrap}
 .plain-btn:hover{border-color:var(--dim)}
@@ -267,6 +286,20 @@ fieldset{border:0;padding:0;min-width:0}
 
 <div id="drag" aria-hidden="true"></div>
 
+<section id="front" aria-labelledby="frontTitle">
+  <header><b>plm</b><a href="#sign-in">Sign in</a></header>
+  <div class="hero">
+    <div>
+      <h1 id="frontTitle">A small AI that runs in your browser</h1>
+      <p>plm chats, writes code, and reads your pictures and files. It thinks on your own computer, so your chats stay with you.</p>
+      <a class="start" href="#sign-in">Start chatting</a>
+      <p id="needs">Free. Your first message downloads plm, about 300 MB.</p>
+    </div>
+    <pre id="frontArt" aria-hidden="true"></pre>
+  </div>
+  <footer><span>Made by Rigg Plop Labs, built on <a href="https://huggingface.co/LiquidAI/LFM2.5-350M">LFM2.5</a> by Liquid AI</span><a href="https://github.com/dsadsginog89w/plm">Source code</a></footer>
+</section>
+
 <section id="login" aria-labelledby="loginTitle">
   <form id="loginForm">
     <pre aria-hidden="true" id="loginArt"></pre>
@@ -278,6 +311,7 @@ fieldset{border:0;padding:0;min-width:0}
     <button class="go" id="go">Continue</button>
     <div id="loginMsg" role="alert"></div>
     <p>New here? This makes your account. It's only saved on this device, so a forgotten password can't be reset.</p>
+    <a class="back" id="back" href="#" hidden>Back</a>
   </form>
 </section>
 
@@ -935,7 +969,7 @@ function enter(id,info){
       const old=localStorage.getItem(k);if(old!==null&&localStorage.getItem(id+"|"+k)===null)try{localStorage.setItem(id+"|"+k,old);localStorage.removeItem(k)}catch{}
     }
   }
-  disk.set("plm.me",id);location.reload();
+  disk.set("plm.me",id);history.replaceState(null,"",location.pathname+location.search);location.reload();   // without #sign-in, so signing out leads back to the first page
 }
 $("loginForm").onsubmit=async e=>{
   e.preventDefault();
@@ -967,7 +1001,12 @@ if(account){
     delete ACCOUNTS[ME];disk.set("plm.accounts",ACCOUNTS);localStorage.removeItem("plm.me");location.reload();
   };
 }else{
-  document.body.classList.add("signed-out");$("loginArt").textContent=ART;$("email").focus();
+  document.body.classList.add("signed-out");$("loginArt").textContent=$("frontArt").textContent=ART;$("back").hidden=!WEB;
+  const show=()=>{const front=WEB&&location.hash!=="#sign-in";document.body.classList.toggle("front",front);if(!front)$("email").focus()};   // the website starts with its first page, the app with signing in
+  addEventListener("hashchange",show);show();
+  $("front").onpointermove=e=>{const a=$("frontArt"),r=a.getBoundingClientRect();a.style.setProperty("--x",e.clientX-r.left+"px");a.style.setProperty("--y",e.clientY-r.top+"px")};
+  if(WEB)Promise.resolve(navigator.gpu?.requestAdapter()).catch(()=>null).then(gpu=>{   // said here, not after making an account
+    if(!gpu)$("needs").textContent="This browser can't run plm, because it doesn't have WebGPU. Open this page in a recent Chrome, Edge or Safari on a computer."});
   if(GOOGLE_CLIENT_ID&&!DESKTOP)startGoogle();   // google doesn't allow its sign-in inside desktop apps like this one
 }
 </script></html>

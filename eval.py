@@ -4,7 +4,7 @@
   python3 eval.py 3.2 thinking   also tests with thinking on
   python3 eval.py compare        every tested Moth side by side, without testing again (add fresh for the second test)
 Each question is asked 8 times and the scores are averaged, so luck matters less."""
-import ast, difflib, json, math, os, re, subprocess, sys, tempfile, time, webbrowser
+import ast, difflib, json, math, os, re, subprocess, sys, time, webbrowser
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -20,7 +20,7 @@ except ImportError:   # plain python3 has no torch: restart inside the project's
 from train import load_model, SAVE
 from think import answer, think
 import eval_fresh
-from sandbox import unsafe
+from sandbox import isolated, unsafe
 
 TRIES, TEMP = 8, 0.5
 LEVELS = [("off", 1), ("some", 4), ("hard", 8)]   # same names as the chat's thinking slider
@@ -220,12 +220,10 @@ def check_python(text, name, tests):
     why = unsafe(code)
     if why:
         return 0, why
-    with tempfile.TemporaryDirectory() as tmp:   # run it apart from everything, with a time limit
-        try:
-            r = subprocess.run([sys.executable, "-I", "-c", RUNNER], input=json.dumps([code, name, tests]),
-                               capture_output=True, text=True, timeout=5, cwd=tmp)
-        except subprocess.TimeoutExpired:
-            return 0.1, "took too long (stuck in a loop?)"
+    try:
+        r = isolated(RUNNER, json.dumps([code, name, tests]))
+    except subprocess.TimeoutExpired:
+        return 0.1, "took too long (stuck in a loop?)"
     if r.returncode:
         return 0, "crashed: " + (r.stderr.strip().splitlines() or ["?"])[-1][:120]
     has, right, why = json.loads(r.stdout.splitlines()[-1])
