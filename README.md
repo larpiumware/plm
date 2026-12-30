@@ -20,6 +20,4 @@ More in the [guide](GUIDE.md).
 
 ## Credits
 
-Built on (aka post trained on) [LFM2.5](https://huggingface.co/LiquidAI/LFM2.5-350M) by Liquid AI.
-
 The code is under the MIT License. The model files (`moth3*_adapter/` and `docs/model/`) are under Liquid AI's [license](docs/model/moth3/LICENSE).

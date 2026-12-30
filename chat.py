@@ -1,5 +1,5 @@
 """Talk to Moth through moth.html. Run: python3 chat.py"""
-import json, os, random, re, sys, webbrowser
+import json, os, random, re, sys, urllib.error, urllib.parse, urllib.request, webbrowser
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
@@ -70,7 +70,7 @@ def wake_three(version):
     return brain["three"]
 
 
-def moth_three(text, drafts, history, version):
+def moth_three(text, drafts, history, version, extra):
     """The moth 3 versions: LFM2.5-350M with Moth's personality trained on top."""
     try:
         from moth3 import think3
@@ -81,7 +81,7 @@ def moth_three(text, drafts, history, version):
     except FileNotFoundError:
         yield {"type": "done", "ideas": [], "reply": f"plm {version} isn't trained yet. train it with: python3 train3.py"}
         return
-    yield from think3(three, history, text, drafts)
+    yield from think3(three, history, text, drafts, **extra)
 
 
 def title(question, answer):
@@ -103,9 +103,9 @@ def renamed(event):
     return event
 
 
-def reply(text, drafts, history, model="2.0", off=()):
+def reply(text, drafts, history, model="2.0", off=(), extra={}):
     """Yields Moth's thinking as it happens, ending with a 'done' event that holds the answer."""
-    if len(text) < 40:   # short questions only, so code like "x = 2*3" still goes to Moth
+    if len(text) < 40 and not extra.get("after"):   # short questions only, so code like "x = 2*3" still goes to Moth
         quick = tool(text.lower().strip(), off)
         if quick:
             yield {"type": "step", "text": "This is a quick question my built-in tools answer exactly, so there's no need to guess."}
@@ -115,7 +115,7 @@ def reply(text, drafts, history, model="2.0", off=()):
         yield from moth_one(text)
         return
     if model in ("3.0", "3.1", "3.2"):
-        yield from moth_three(text, drafts, history, model)
+        yield from moth_three(text, drafts, history, model, extra)
         return
     if not os.path.exists(SAVE):
         yield {"type": "done", "ideas": [],
@@ -125,6 +125,40 @@ def reply(text, drafts, history, model="2.0", off=()):
         yield {"type": "step", "text": "loading my newest brain from training"}
         brain.update(mtime=os.path.getmtime(SAVE), model=load_model()[0])
     yield from think(brain["model"], history, text, drafts=drafts)
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):   # a redirect could carry your key to another server
+    def redirect_request(self, *a):
+        return None
+
+
+def mcp(url, headers, body):
+    """Passes one message on to an MCP server, because many of them don't answer web pages."""
+    u = urllib.parse.urlsplit(url)
+    if not (u.scheme == "https" or u.scheme == "http" and u.hostname in ("localhost", "127.0.0.1", "::1")):
+        return {"error": "The address must start with https://, or be on this computer."}
+    keep = {k: str(v) for k, v in headers.items() if k in ("Content-Type", "Accept", "Authorization", "Mcp-Session-Id", "MCP-Protocol-Version")}
+    want = json.loads(body).get("id")
+    try:
+        r = urllib.request.build_opener(NoRedirect).open(urllib.request.Request(url, body.encode(), {**keep, "User-Agent": "plm"}), timeout=30)
+    except urllib.error.HTTPError as e:
+        r = e
+    except (OSError, ValueError):
+        return {"error": "Couldn't reach it. Check the address, and that it's running."}
+    with r:
+        kind, text = r.headers.get("Content-Type") or "", b""
+        try:
+            if "event-stream" in kind:   # may stay open after our answer, so stop there
+                for line in r:
+                    text += line
+                    if len(text) > 2_000_000 or line.startswith(b"data:") and f'"id":{want}' in line.decode("utf-8", "replace").replace(" ", "") and (b'"result"' in line or b'"error"' in line):
+                        break
+                text += b"\n\n"
+            else:
+                text = r.read(2_000_000)
+        except OSError:
+            return {"error": "It stopped answering."}
+        return {"status": r.status, "session": r.headers.get("Mcp-Session-Id"), "type": kind, "text": text.decode("utf-8", "replace")}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -138,8 +172,8 @@ class Handler(BaseHTTPRequestHandler):
         name = self.path.split("?")[0]
         if name == "/":
             path, kind = "moth.html", "text/html"
-        elif name == "/eyes.js":
-            path, kind = "docs/eyes.js", "text/javascript"
+        elif name in ("/eyes.js", "/mcp.js"):
+            path, kind = "docs" + name, "text/javascript"
         elif re.fullmatch(r"/fonts/[\w-]+\.woff2", name):
             path, kind = "docs" + name, "font/woff2"
         else:   # only these files, never anything else in the folder
@@ -165,6 +199,12 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/run":   # the run button on python code
             ok, out = sandbox.run(str(data.get("code", ""))[:20_000])
             return self.send(json.dumps({"ok": ok, "output": out}).encode(), "application/json")
+        if self.path == "/mcp":
+            try:
+                out = mcp(str(data["url"]), dict(data["headers"]), str(data["body"]))
+            except (KeyError, TypeError, ValueError, AttributeError):
+                return self.send_error(400)
+            return self.send(json.dumps(out).encode(), "application/json")
         if self.path == "/title":   # names a new chat after its first answer
             name = title(str(data.get("question", ""))[:1000], str(data.get("reply", ""))[:1000])
             return self.send(json.dumps({"title": name}).encode(), "application/json")
@@ -181,6 +221,9 @@ class Handler(BaseHTTPRequestHandler):
             drafts = min(max(int(data.get("drafts", 1)), 1), MAX_DRAFTS)
             off = {str(t) for t in data.get("off", [])}
             text = str(data["text"])[:8000]   # room for what was in a file or picture
+            tools = [t for t in data.get("tools", []) if isinstance(t, dict)][:8]
+            extra = {"tools": tools or None, "system": str(data.get("system", ""))[:6000],
+                     "after": [[str(w), str(t)[:6000]] for w, t in data.get("after", [])[-20:]]}
             model = data.get("model") if data.get("model") in ("1.0", "3.0", "3.1", "3.2") else "2.0"
         except Exception:
             return self.send_error(400)
@@ -188,7 +231,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
         self.end_headers()
         try:
-            for event in reply(text, drafts, history, model, off):
+            for event in reply(text, drafts, history, model, off, extra):
                 self.wfile.write(json.dumps(event if model == "3.2" else renamed(event)).encode() + b"\n")
         except (BrokenPipeError, ConnectionResetError):
             pass   # the page was closed mid-answer

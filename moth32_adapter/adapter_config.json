@@ -6,11 +6,11 @@
  "fine_tune_type": "lora",
  "grad_accumulation_steps": 1,
  "grad_checkpoint": false,
- "iters": 350,
- "learning_rate": 5e-05,
+ "iters": 70,
+ "learning_rate": 2.5e-05,
  "lora_parameters": {
   "rank": 32,
-  "scale": 1.75,
+  "scale": 1.0,
   "dropout": 0.05
  },
  "lr_schedule": null,
@@ -28,13 +28,14 @@
  },
  "project_name": null,
  "report_to": null,
- "save_every": 350,
+ "resume_adapter_file": null,
+ "save_every": 70,
  "seed": 0,
- "steps_per_eval": 100,
+ "steps_per_eval": 70,
  "steps_per_report": 25,
  "test": false,
  "test_batches": 500,
  "train": true,
  "trust_remote_code": false,
- "val_batches": 10
+ "val_batches": 2
 }

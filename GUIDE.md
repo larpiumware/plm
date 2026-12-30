@@ -10,10 +10,10 @@ The details behind the [README](README.md).
 | plm 2.0 | trained from scratch on stories, code and chats | 27.14% | |
 | plm 3.0 | LFM2.5-350M by Liquid AI, trained further to have its own personality | 84.08% | 80.50% |
 | plm 3.1 | trained again, with code that was run and facts that were checked | 91.07% | 90.97% |
-| plm 3.2 | more code and web practice, and its new name | 90.23% | 87.35% |
+| plm 3.2 | 3.1 with a short extra training, and its new name | 90.13% | 88.93% |
 | original LFM2.5-350M | for comparison, without the extra training | 91.59% | 91.41% |
 
-None of them beats the original overall yet. The margin of error is about 4 points, so 3.1 is tied with it, and 3.2 is a little behind, mostly on facts.
+None of them beats the original overall yet. The margin of error is about 4 points, so 3.1 and 3.2 are both about level with it.
 Scores are from `eval.py`: every question is asked 8 times and each answer gets 0% to 100%.
 The fresh test has questions that were never used to choose or train a PLM. PLM is small and still gets things wrong.
 
@@ -46,17 +46,39 @@ Chats in the app are separate from chats in the browser.
 
 Accounts, passwords (scrambled, never as text) and chats are only saved on your device. Signing out hides your chats but doesn't encrypt them.
 
-"Sign in with Google" is off until you add your own client ID:
+## Plugins and MCP servers
 
-1. In [Google Cloud Console](https://console.cloud.google.com/auth/clients), make a project and create an OAuth client of type **Web application**.
-2. Under **Authorized JavaScript origins**, add `http://localhost`, `http://localhost:8000`, and your GitHub Pages address, such as `https://yourname.github.io`.
-3. Paste the client ID into `GOOGLE_CLIENT_ID` in `moth.html`. It isn't a secret. Then run `env/bin/python -c "import build_web; build_web.page()"`.
-4. Open plm at `http://localhost:8000`. Google sign-in doesn't work in the desktop app, because Google blocks it there.
+Both are in the sidebar, and in Settings. They work with plm 3.0 and newer.
+
+A plugin is a JSON file. It can't run code. Everything except the name is optional, but it needs at least one of the other three:
+
+```json
+{
+  "name": "Study buddy",
+  "description": "Explains things simply",
+  "instructions": "Explain things in simple words.",
+  "commands": {"quiz": "Write three quiz questions about {input}."},
+  "mcpServers": {"docs": {"url": "https://example.com/mcp"}}
+}
+```
+
+Typing `/quiz planets` sends the command with `planets` in place of `{input}`.
+
+MCP servers need a web address (the "Streamable HTTP" kind). Servers that start with a command, and ones that need you to sign in on their website, don't work yet. A key you add is saved on your device as plain text.
+plm asks before it uses a tool. On the website, a server also has to allow web pages to connect (CORS). The Mac version doesn't need that.
+
+The 5-hour limit in the sidebar counts your messages, but it's just for show: plm never stops you.
+
+## Sound and web pages
+
+Attach an MP3 or another recording and plm writes down what is said in it, up to 10 minutes. It hears words, not music, and expects your computer's language.
+
+When you ask for a web page, plm writes the words and the app adds the design. Pages that come with their own style are left alone. "save" keeps the page with its design.
 
 ## Change plm
 
 1. Edit PLM's personality in `voice.py`.
-2. `env/bin/python train3.py` trains it. This takes about an hour. (The released 3.2 was called Moth first and got a short extra training to learn its new name, so yours will differ a little.)
+2. `env/bin/python train3.py` trains it. This takes about an hour. (The released 3.2 is 3.1 with 70 more steps of training to learn its new name, so yours will differ.)
 3. `env/bin/python eval.py 3.2` tests it.
 4. `env/bin/python -m pip install onnx onnxruntime`, then `env/bin/python build_web.py` remakes the browser version in `docs/`.
 

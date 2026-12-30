@@ -54,18 +54,33 @@ export async function readPdf(data){
   return text.trim();
 }
 
-// for the mac app: turns a recording into words on this computer
-export async function hear(blob,status){
+async function sound(blob,most=Infinity){   // one channel at the speed the model listens at, and how long it is
+  const player=new AudioContext({sampleRate:16000});
+  try{
+    const all=await player.decodeAudioData(await blob.arrayBuffer()),n=Math.min(all.length,most*16000),mono=new Float32Array(n);
+    for(let c=0;c<all.numberOfChannels;c++){const part=all.getChannelData(c);for(let i=0;i<n;i++)mono[i]+=part[i]/all.numberOfChannels}
+    return{audio:mono,seconds:all.duration};
+  }finally{player.close()}
+}
+async function words(audio,status,doing){
+  if(audio.reduce((m,x)=>Math.max(m,Math.abs(x)),0)<.01)return"";   // silence: the model makes words up if it gets nothing
   status("Getting my ears ready");
   ears??=online(()=>pipeline("automatic-speech-recognition","onnx-community/whisper-base",{revision:"27a07b4b52b3a4c5886134bb4320e93e1a4bbc7c",dtype:"q8",device:"wasm"}))
     .catch(e=>{ears=null;console.error(e);throw say("I couldn't load my ears. Check your internet connection and try again.")});
   const listen=await ears;
-  status("Writing down what you said");
-  const sound=new AudioContext({sampleRate:16000});
-  try{
-    const audio=(await sound.decodeAudioData(await blob.arrayBuffer())).getChannelData(0);
-    if(audio.reduce((m,x)=>Math.max(m,Math.abs(x)),0)<.01)return"";   // silence: the model makes words up if it gets nothing
-    const{text}=await listen(audio,{chunk_length_s:30,language:navigator.language.split("-")[0],task:"transcribe"});
-    return text.trim();
-  }finally{sound.close()}
+  status(doing);
+  const{text}=await listen(audio,{chunk_length_s:30,stride_length_s:5,language:navigator.language.split("-")[0],task:"transcribe"});
+  return text.replace(/\[[^\]]*\]|\([^)]*\)|[♪♫]/g," ").replace(/\s+/g," ").trim();   // notes like [Music] aren't words
+}
+// voice typing in the mac app: turns a recording into words on this computer
+export async function hear(blob,status){return words((await sound(blob)).audio,status,"Writing down what you said")}
+
+// an mp3 or another recording you attach. plm hears the words in it, not the music
+const MOST=10*60;
+export async function listen(file,status){
+  status("Opening the recording");
+  const{audio,seconds}=await sound(file,MOST),long=`${Math.floor(seconds/60)}:${String(Math.round(seconds%60)).padStart(2,"0")}`;
+  let text=await words(audio,status,"Listening to the recording");
+  if(seconds>2.5&&/^(?:you|thank you|thanks for watching|bye|so)?[\s.!]*$/i.test(text))text="";   // what this model writes when there's no speech
+  return`It is ${long} long. `+(text?`${seconds>MOST?"This is what is said in the first 10 minutes":"This is what is said in it"}: "${text}"`:"There are no clear words in it. It may be music or noise.");
 }
