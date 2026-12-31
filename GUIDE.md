@@ -10,10 +10,10 @@ The details behind the [README](README.md).
 | plm 2.0 | trained from scratch on stories, code and chats | 27.14% | |
 | plm 3.0 | LFM2.5-350M by Liquid AI, trained further to have its own personality | 84.08% | 80.50% |
 | plm 3.1 | trained again, with code that was run and facts that were checked | 91.07% | 90.97% |
-| plm 3.2 | 3.1 with a short extra training, and its new name | 90.13% | 88.93% |
+| plm 3.2 | 3.1 with more practice, and its new name | 92.06% | 89.76% |
 | original LFM2.5-350M | for comparison, without the extra training | 91.59% | 91.41% |
 
-None of them beats the original overall yet. The margin of error is about 4 points, so 3.1 and 3.2 are both about level with it.
+None of them clearly beats the original yet. The margin of error is about 4 points, so 3.1 and 3.2 are both about level with it.
 Scores are from `eval.py`: every question is asked 8 times and each answer gets 0% to 100%.
 The fresh test has questions that were never used to choose or train a PLM. PLM is small and still gets things wrong.
 
@@ -73,12 +73,12 @@ The 5-hour limit in the sidebar counts your messages, but it's just for show: pl
 
 Attach an MP3 or another recording and plm writes down what is said in it, up to 10 minutes. It hears words, not music, and expects your computer's language.
 
-When you ask for a web page, plm writes the words and the app adds the design. Pages that come with their own style are left alone. "save" keeps the page with its design.
+When you ask for a web page, plm writes the words and the app adds the design. There are ten styles, and recent ones aren't repeated. Pages that come with their own style are left alone. "save" keeps the page with its design.
 
 ## Change plm
 
 1. Edit PLM's personality in `voice.py`.
-2. `env/bin/python train3.py` trains it. This takes about an hour. (The released 3.2 is 3.1 with 70 more steps of training to learn its new name, so yours will differ.)
+2. `env/bin/python train3.py` trains it. This takes about an hour. (The released 3.2 is 3.1 trained further in two ways and averaged, so yours will differ.)
 3. `env/bin/python eval.py 3.2` tests it.
 4. `env/bin/python -m pip install onnx onnxruntime`, then `env/bin/python build_web.py` remakes the browser version in `docs/`.
 

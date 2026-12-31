@@ -6,7 +6,7 @@
  "fine_tune_type": "lora",
  "grad_accumulation_steps": 1,
  "grad_checkpoint": false,
- "iters": 70,
+ "iters": 300,
  "learning_rate": 2.5e-05,
  "lora_parameters": {
   "rank": 32,
