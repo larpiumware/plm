@@ -8,7 +8,7 @@ The details behind the [README](README.md).
 |---|---|---|---|
 | plm 1.0 | tiny, trained from scratch, knows a few chats | | |
 | plm 2.0 | trained from scratch on stories, code and chats | 27.14% | |
-| plm 3.0 | LFM2.5-350M by Liquid AI, trained further to have its own personality | 84.08% | 80.50% |
+| plm 3.0 | trajned a lot idk | 84.08% | 80.50% |
 | plm 3.1 | trained again, with code that was run and facts that were checked | 91.07% | 90.97% |
 | plm 3.2 | 3.1 with a short extra training, and its new name | 90.13% | 88.93% |
 | original LFM2.5-350M | for comparison, without the extra training | 91.59% | 91.41% |
