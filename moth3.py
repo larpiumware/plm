@@ -1,4 +1,3 @@
-"""The brain of Moth 3.0, 3.1 and 3.2: Liquid AI's LFM2.5-350M with Moth's personality trained on top (see train3.py)."""
 import ast, math, os, re, time
 import mlx.core as mx
 from huggingface_hub import snapshot_download
@@ -8,21 +7,20 @@ from mlx_lm.sample_utils import make_logits_processors, make_sampler
 from think import judge, opening
 
 BASE = "LiquidAI/LFM2.5-350M"
-CONTEXT = 32768   # the most tokens it can read at once
+CONTEXT = 32768
 ADAPTERS = {"3.0": "moth3_adapter", "3.1": "moth31_adapter", "3.2": "moth32_adapter"}
-ADAPTER = ADAPTERS["3.2"]   # the newest: the one train3.py makes and learn.py teaches
+ADAPTER = ADAPTERS["3.2"]
 WEIGHTS = f"{ADAPTER}/adapters.safetensors"
 
 
 def base_path():
     try:
-        return snapshot_download(BASE, local_files_only=True)   # already here: works offline
+        return snapshot_download(BASE, local_files_only=True)
     except Exception:
         return snapshot_download(BASE)
 
 
 def load3(adapter=ADAPTER):
-    """(model, tokenizer). adapter=None gives the original LFM2.5, without Moth's training."""
     return load(base_path(), adapter_path=adapter)
 
 
@@ -30,7 +28,6 @@ ROLES = {"you": "user", "tool": "tool"}
 
 
 def messages(history, text, after=(), system=""):
-    """after: the tools moth used for this answer and what they said. system: the instructions of the plugins that are on."""
     turn = lambda rows: [{"role": ROLES.get(who, "assistant"), "content": t} for who, t in rows]
     m = turn(history)
     while m and m[0]["role"] != "user":
@@ -39,12 +36,11 @@ def messages(history, text, after=(), system=""):
 
 
 def score3(text, confidence, finished):
-    """Like think.score, but for answers that wrap code in ``` fences."""
     s, why = confidence, [f"{math.exp(confidence):.0%} sure"]
     if not finished:
         s -= 0.5
         why.append("ran out of room")
-    lines = [l for l in text.split("\n") if len(l.strip()) > 20]   # short lines like "return False" repeat in good code
+    lines = [l for l in text.split("\n") if len(l.strip()) > 20]
     if len(lines) > 2 and len(set(lines)) < len(lines) * 0.7:
         s -= 1
         why.append("repeats itself")
@@ -52,7 +48,7 @@ def score3(text, confidence, finished):
     if blocks:
         try:
             for b in blocks:
-                ast.parse(b)   # only parsed, never run
+                ast.parse(b)
             s += 0.5
             why.append("valid python")
         except Exception:
@@ -62,7 +58,6 @@ def score3(text, confidence, finished):
 
 
 def generate(brain, chats, temps, length=512, every=8, tools=None):
-    """Writes one answer per chat at the same time. Yields the token lists now and then, then (tokens, confidence, finished) for each."""
     model, tok = brain
     gen = BatchGenerator(model, stop_tokens=[[t] for t in tok.eos_token_ids],
                          logits_processors=make_logits_processors(repetition_penalty=1.05))
@@ -73,7 +68,7 @@ def generate(brain, chats, temps, length=512, every=8, tools=None):
         n = 0
         while rs := gen.next_generated():
             for r in rs:
-                logp[r.uid].append(r.logprobs[r.token].item())   # a plain number, so the big table behind it can be freed
+                logp[r.uid].append(r.logprobs[r.token].item())
                 if r.finish_reason == "stop":
                     ended[r.uid] = True
                 else:
@@ -87,7 +82,6 @@ def generate(brain, chats, temps, length=512, every=8, tools=None):
 
 
 def samples(brain, prompts, tries, temp):
-    """Several answers to each question, all written together."""
     chats = [messages([], q) for q in prompts for _ in range(tries)]
     for _, rows in generate(brain, chats, [temp] * len(chats), every=10**9):
         pass
@@ -96,25 +90,23 @@ def samples(brain, prompts, tries, temp):
 
 
 def think3(brain, history, text, drafts=1, tools=None, after=(), system=""):
-    """Same events as think.think, so the chat page and the tests can use either Moth."""
     yield {"type": "step", "text": opening(text)}
     yield {"type": "step", "text": f"I'll write {drafts} different answers at the same time, then compare them and keep the best one."
            if drafts > 1 else "I'll write one answer, then check it."}
     chat = messages(history, text, after, system)
     ids = brain[1].apply_chat_template(chat, tools=tools, add_generation_prompt=True, return_dict=False)
     yield {"type": "context", "text": brain[1].decode(ids), "tokens": len(ids), "limit": CONTEXT}
-    # the first answer is careful, later ones get bolder
     started, tps = 0, 0
     temps = [0.1 + 0.6 * i / max(drafts - 1, 1) for i in range(drafts)]
     for kind, rows in generate(brain, [chat] * drafts, temps, tools=tools):
         if kind == "writing":
             n = sum(map(len, rows))
-            if started:   # tokens per second, all drafts together, not counting the time to read the question
+            if started:
                 tps = (n - before) / (time.time() - started)
             else:
                 started, before = time.time(), n
             yield {"type": "ideas", "ideas": [brain[1].decode(r).strip() for r in rows], "tps": tps}
-    tps = (sum(len(r[0]) for r in rows) - before) / (time.time() - started)   # short answers finish between updates
+    tps = (sum(len(r[0]) for r in rows) - before) / (time.time() - started)
     ideas = []
     for tokens, confidence, finished in rows:
         t = brain[1].decode(tokens).strip()
@@ -128,7 +120,6 @@ TITLE = "Write a title for this conversation, three to five words long.\n\nUser:
 
 
 def tidy_title(text):
-    """A short clean name, or "" if the model didn't give one."""
     t = (text.strip().splitlines() or [""])[0]
     t = re.sub(r"^(title|name|chat name)\s*:\s*", "", t.strip(" *#\"'`.:"), flags=re.I).strip(" *#\"'`.:")
     return t if 0 < len(t) <= 60 and len(t.split()) <= 9 else ""
@@ -147,7 +138,7 @@ def answer3(brain, history, text, drafts=1):
     return event["reply"], event["ideas"]
 
 
-if __name__ == "__main__":   # self-check for the parts that don't need the model
+if __name__ == "__main__":
     assert messages([["moth", "x"], ["you", "a"], ["moth", "b"]], "c") == [
         {"role": "user", "content": "a"}, {"role": "assistant", "content": "b"}, {"role": "user", "content": "c"}]
     assert [m["role"] for m in messages([], "c", [["moth", "x"], ["tool", "y"]], "s")] == ["system", "user", "assistant", "tool"]

@@ -1,12 +1,9 @@
-"""Runs Python that Moth wrote: risky code is refused, and the rest runs in a separate process with a time limit,
-where macOS itself blocks your files, the network and other programs."""
 import ast, os, subprocess, sys, tempfile
 
 SAFE_IMPORTS = {"math", "string", "re", "itertools", "collections", "functools", "random", "datetime", "statistics"}
 BLOCKED_NAMES = {"open", "exec", "eval", "compile", "__import__", "input", "breakpoint", "globals",
                  "locals", "vars", "getattr", "setattr", "delattr", "exit", "quit", "help"}
-SYSTEM = {"sys", "os", "builtins"}   # allowed modules carry these inside them, like statistics.sys
-# the real wall: the checks in unsafe() only catch the obvious. Later rules win, so python can still read its own files
+SYSTEM = {"sys", "os", "builtins"}
 PROFILE = """(version 1)
 (allow default)
 (deny network*)
@@ -22,7 +19,6 @@ PROFILE = """(version 1)
 
 
 def unsafe(code):
-    """Why Moth's code isn't safe to run, or None. Moth learned from real code, so it could write anything."""
     try:
         tree = ast.parse(code)
     except SyntaxError as e:
@@ -46,17 +42,15 @@ def unsafe(code):
 
 
 def isolated(program, stdin="", timeout=5):
-    """Runs a Python program behind the wall. Raises TimeoutExpired if it takes too long."""
-    if not os.path.exists("/usr/bin/sandbox-exec"):   # never run it without the wall
+    if not os.path.exists("/usr/bin/sandbox-exec"):
         raise RuntimeError("running PLM's code needs macOS")
-    python = os.path.realpath(sys._base_executable)   # the plain one: env/ is in your files, which are blocked
+    python = os.path.realpath(sys._base_executable)
     with tempfile.TemporaryDirectory() as tmp:
         return subprocess.run(["/usr/bin/sandbox-exec", "-D", "PYTHON=" + os.path.realpath(sys.base_prefix), "-p", PROFILE, python, "-I", "-c", program],
-                              input=stdin, capture_output=True, text=True, timeout=timeout, cwd=tmp, env={})   # env={}: no keys or tokens from your shell
+                              input=stdin, capture_output=True, text=True, timeout=timeout, cwd=tmp, env={})
 
 
 def run(code, stdin="", timeout=5):
-    """Returns (finished, output). Refused or crashed code returns finished=False and the reason."""
     why = unsafe(code)
     if why:
         return False, "not run: " + why
@@ -70,7 +64,7 @@ def run(code, stdin="", timeout=5):
     return r.returncode == 0, out[-4000:] or "(ran fine, printed nothing)"
 
 
-if __name__ == "__main__":   # self-check
+if __name__ == "__main__":
     assert run("print(2 + 3)") == (True, "5")
     assert run("import os\nos.remove('x')")[1] == "not run: imports something not allowed"
     assert run("open('/etc/passwd')")[1].startswith("not run: uses open()")
@@ -80,7 +74,6 @@ if __name__ == "__main__":   # self-check
     for sneaky in ("from random import _os", "from statistics import sys", "import statistics\nstatistics.sys", "__builtins__.open"):
         assert run(sneaky)[1].startswith("not run: "), sneaky
     assert run("for _ in range(2): pass\nif __name__ == '__main__': print('hi')") == (True, "hi")
-    # the wall must hold even for code the checks above would miss
     here = os.path.abspath(__file__)
     for attack in (f"open({here!r}).read()", f"import os; os.listdir({os.path.dirname(here)!r})", "open('x', 'w')", f"open({here!r}, 'a')",
                    "import os; os.fork()", "import os; os.execv('/bin/ls', ['ls'])", "import subprocess; subprocess.run(['/bin/ls'])",

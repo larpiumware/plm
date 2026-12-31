@@ -1,9 +1,6 @@
-"""Everyday facts for Moth's lessons, each with its answer. None of them are about anything the tests ask."""
-
 CAPITALS = """Peru Lima|Norway Oslo|Sweden Stockholm|Finland Helsinki|Denmark Copenhagen|Poland Warsaw|Portugal Lisbon|Ireland Dublin|Austria Vienna|Hungary Budapest|Turkey Ankara|Kenya Nairobi|Cuba Havana|Chile Santiago|Argentina Buenos Aires|Colombia Bogotá|Thailand Bangkok|Vietnam Hanoi|Indonesia Jakarta|India New Delhi|South Korea Seoul|Australia Canberra|Russia Moscow|Ukraine Kyiv|Belgium Brussels|the Netherlands Amsterdam|Switzerland Bern|Iran Tehran|Iraq Baghdad|Morocco Rabat|Ethiopia Addis Ababa|Philippines Manila|Brazil Brasília|Mexico Mexico City|the United Kingdom London|the United States Washington"""
 SPLIT = {"South Korea": 2, "the Netherlands": 2, "the United Kingdom": 3, "the United States": 3}
 
-# (question, the word the answer must have, a full right answer)
 OTHERS = [
     ("which planet do we live on?", "earth", "We live on Earth."), ("which planet is the hottest?", "venus", "Venus is the hottest planet in our solar system."),
     ("which planet is the smallest?", "mercury", "Mercury is the smallest planet in our solar system."), ("which planet is farthest from the sun?", "neptune", "Neptune is the planet farthest from the Sun."),
@@ -57,7 +54,7 @@ def all_facts():
     return out + OTHERS
 
 
-if __name__ == "__main__":   # self-check
+if __name__ == "__main__":
     import re
     for q, key, a in all_facts():
         assert re.search(rf"\b({key})\b", a.lower()), (q, key, a)

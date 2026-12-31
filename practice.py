@@ -1,12 +1,10 @@
-"""Practice problems for Moth 3.1. Every answer here was checked: code was run against a known solution,
-facts agree with an answer a person wrote, and puzzles are made by code that knows the answer."""
 import ast, json, random, re, subprocess, warnings
 from concurrent.futures import ThreadPoolExecutor
 import eval as main_test, eval_fresh
 from eval import check_python
 from sandbox import isolated, unsafe
 
-warnings.simplefilter("ignore", SyntaxWarning)   # some of the example code has sloppy text in it
+warnings.simplefilter("ignore", SyntaxWarning)
 INPUTS = [[(n,) for n in (0, 1, 2, 5, 7, 12, 30)], [(s,) for s in ("hello", "", "a", "Racecar", "the quick brown fox", "42")],
           [(x,) for x in ([3, 1, 2], [], [5], [2, 2, 7, -1], [10, 20, 30, 40])], [(x,) for x in (["b", "a", "cc"], ["moth"], [])],
           [(1, 2), (5, 3), (10, 4), (7, 7), (0, 9)], [("hello", "l"), ("abc", "cab"), ("a", "b"), ("listen", "silent")],
@@ -36,7 +34,6 @@ print(json.dumps(best))
 
 
 def solve(d):
-    """(request, function name, checks) from a problem with a known solution, or None if it can't be checked."""
     code = d["output"]
     if d["input"] or unsafe(code):
         return None
@@ -49,13 +46,12 @@ def solve(d):
         tests = json.loads(r.stdout.splitlines()[-1])
     except (subprocess.TimeoutExpired, ValueError, IndexError):
         return None
-    if len(tests) < 3 or len({json.dumps(w) for _, w in tests}) < 2:   # a function that always says the same proves nothing
+    if len(tests) < 3 or len({json.dumps(w) for _, w in tests}) < 2:
         return None
     return f"{d['instruction'].strip().rstrip('.')}. Call the function {name}.", name, tests
 
 
 def same_as_test(p):
-    """True if this is a test function in other words: it has the same name, or gives the same answers."""
     def agrees(f, args, want):
         try:
             return f(*args) == want
@@ -75,14 +71,12 @@ def code_problems(in_test):
 
 
 def right_code(problem, answers):
-    """The different answers that pass every check, shortest first."""
     _, name, tests = problem
     good = {a for a in answers if a and "```python" in a and check_python(a, name, tests)[0] == 1}
     return sorted(good, key=len)
 
 
 def puzzles(n, seed=0):
-    """Instructions and small logic problems, worded differently from the tests. The answer is always known."""
     r, out = random.Random(seed), []
     words = "river table cloud garden window silver music planet bridge pencil winter orange button castle market dragon summer yellow rocket basket flower button puzzle".split()
     short = "cat dog sun map pen cup box red ice jam fog tree door milk fish bird ship star snow frog".split()
@@ -128,7 +122,7 @@ def puzzles(n, seed=0):
     return list(dict.fromkeys(out))
 
 
-if __name__ == "__main__":   # self-check
+if __name__ == "__main__":
     p = solve({"instruction": "Double it.", "input": "", "output": "def double(n):\n    return n * 2"})
     assert p[1] == "double" and [[2], 4] in p[2]
     ok, bad = "```python\ndef double(n):\n    return n + n\n```", "```python\ndef double(n):\n    return n\n```"

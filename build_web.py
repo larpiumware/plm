@@ -1,5 +1,3 @@
-"""Makes the browser version of Moth 3.2 in docs/, ready for GitHub Pages. Run after train3.py: env/bin/python build_web.py
-Puts Moth's trained weights into Liquid AI's 4-bit browser model, in pieces small enough for GitHub."""
 import json, os, shutil
 import mlx.core as mx
 import numpy as np
@@ -10,11 +8,10 @@ from moth3 import load3
 
 ONNX, OUT = "LiquidAI/LFM2.5-350M-ONNX", "docs/model/moth3"
 NAMES = {"attn": "self_attn", "o_proj": "out_proj", "mlp": "feed_forward", "gate_proj": "w1", "down_proj": "w2", "up_proj": "w3"}
-PIECE = 45_000_000   # GitHub warns above 50 MB and refuses above 100 MB
+PIECE = 45_000_000
 
 
 def quantize(w):
-    """4 bits per weight, in blocks of 32, the way onnxruntime does it: (packed weights, scales, zero points)."""
     b = w.reshape(w.shape[0], -1, 32).astype(np.float32)
     lo, hi = np.minimum(b.min(-1), 0), np.maximum(b.max(-1), 0)
     scale = (hi - lo) / 15
@@ -28,7 +25,6 @@ def quantize(w):
 
 
 def weights(brain):
-    """The full weights with Moth's add-on mixed in."""
     for _, layer in brain[0].named_modules():
         for name, m in list(layer.children().items()):
             if hasattr(m, "fuse"):
@@ -37,15 +33,13 @@ def weights(brain):
 
 
 def main_layers(model):
-    """(name in the browser model, name in our model) for every layer the training changed."""
     for n in model.graph.node:
         if n.op_type == "MatMulNBits" and "layers." in n.name:
-            part = n.name.split("/")[2:-1]   # e.g. layers.0, conv, in_proj
+            part = n.name.split("/")[2:-1]
             yield n, "model." + ".".join(NAMES.get(p, p) for p in part) + ".weight"
 
 
 def original():
-    """Liquid's folder and browser model. The weights are read here because onnx won't follow the download cache's links."""
     src = snapshot_download(ONNX, allow_patterns=["onnx/model_q4.onnx*", "*.json", "*.jinja", "LICENSE"])
     model = onnx.load(f"{src}/onnx/model_q4.onnx", load_external_data=False)
     data = np.memmap(f"{src}/onnx/model_q4.onnx_data", mode="r")
@@ -104,13 +98,12 @@ def build(brain, out=OUT):
 
 
 def page():
-    """The chat page, marked as the version that thinks in the browser."""
     html = open("moth.html", encoding="utf-8").read()
     mark = '<meta charset="utf-8">'
     assert html.count(mark) == 1
     with open("docs/index.html", "w", encoding="utf-8") as f:
         f.write(html.replace(mark, mark + '<meta name="moth-web">'))
-    open("docs/.nojekyll", "w").close()   # tells GitHub to serve the files as they are
+    open("docs/.nojekyll", "w").close()
 
 
 if __name__ == "__main__":

@@ -1,7 +1,6 @@
 <!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>%%MODEL%% · test report</title>
-<!-- template for eval.py: it writes eval_report.html from this, with the results where %%DATA%% is -->
 <style>
 :root{color-scheme:dark;--bg:#232323;--ink:#ece9e0;--dim:#8a877f;--line:#3a3936;--panel:#2a2a29;
   --lv-0:#1b64be;--lv-1:#338ced;--lv-2:#9dc8f7;--lv-3:#e3b341;--lv-4:#d8703a;--good:#0aac23;--bad:#eb6263}
@@ -64,14 +63,13 @@ const KINDS=D.kinds||[["python","python","tests passed"],["web","html, css & js"
 const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
 const rows=k=>D.results.filter(r=>r.kind===k);
 const mean=(rs,lv)=>rs.reduce((a,r)=>a+r.levels[lv].score,0)/rs.length*100;
-const passed=(k,lv)=>mean(rows(k),lv);   // average score, 0 to 100
+const passed=(k,lv)=>mean(rows(k),lv);
 const show=v=>v.toFixed(2)+"%";
-const T_=D.compare?"":"thinking ";   // columns are models when comparing, thinking levels otherwise
+const T_=D.compare?"":"thinking ";
 
 document.getElementById("sub").textContent=
   D.compare?`${D.results.length} questions each · thinking off · made ${D.date}`:`training step ${D.step} · ${D.results.length} questions · thinking: ${D.levels.join(", ")} · tested ${D.date} · took ${Math.max(1,Math.round(D.seconds/60))} min`;
 
-// headline tiles: each model's total when comparing, otherwise each category's best thinking level
 if(D.compare)for(const m of D.levels){
   const n=D.results.length;
   document.getElementById("tiles").append(el("div",{className:"tile"},el("div",{className:"label",textContent:m}),
@@ -87,10 +85,8 @@ if(D.compare)for(const m of D.levels){
 
 if(D.compare)document.getElementById("by").textContent="how good each one's answers are";
 
-// legend
 D.levels.forEach((lv,i)=>{const s=el("span");const sw=el("i");sw.style.background=`var(--lv-${i})`;s.append(sw,T_+lv);document.getElementById("legend").append(s)});
 
-// grouped column chart
 const svg=document.getElementById("chart"),NS="http://www.w3.org/2000/svg",tip=document.getElementById("tip");
 const W=720,H=300,L=44,B=34,T=10,plotH=H-B-T,kinds=KINDS.filter(([k])=>rows(k).length);
 const mk=(tag,a)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);return e};
@@ -106,7 +102,7 @@ kinds.forEach(([k,name],g)=>{
     const v=passed(k,lv),x=x0+i*(barW+2),top=y(v),r=Math.min(4,(y(0)-top)/2);
     const hit=mk("rect",{x:x-1,y:T,width:barW+2,height:plotH,class:"hit"});
     svg.append(hit);
-    if(v>0)svg.append(mk("path",{class:"bar",fill:`var(--lv-${i})`,   // rounded top, flat on the baseline
+    if(v>0)svg.append(mk("path",{class:"bar",fill:`var(--lv-${i})`,
       d:`M${x},${y(0)}V${top+r}Q${x},${top} ${x+r},${top}H${x+barW-r}Q${x+barW},${top} ${x+barW},${top+r}V${y(0)}Z`}));
     hit.addEventListener("mousemove",e=>{
       const box=svg.getBoundingClientRect();
@@ -115,10 +111,9 @@ kinds.forEach(([k,name],g)=>{
     });
     hit.addEventListener("mouseleave",()=>{tip.style.display="none"});
   });
-  const t=mk("text",{x:L+g*groupW+groupW/2,y:H-10,"text-anchor":"middle"});t.textContent=k;svg.append(t);   // the short name, so labels never overlap
+  const t=mk("text",{x:L+g*groupW+groupW/2,y:H-10,"text-anchor":"middle"});t.textContent=k;svg.append(t);
 });
 
-// the same numbers as a table
 const sum=document.getElementById("summary");
 sum.append(el("tr",{},el("th",{textContent:"category"}),...D.levels.map(lv=>el("th",{textContent:T_+lv}))));
 for(const[k,name]of kinds){
@@ -126,7 +121,6 @@ for(const[k,name]of kinds){
   sum.append(el("tr",{},el("td",{textContent:name}),...D.levels.map(lv=>el("td",{textContent:show(passed(k,lv))}))));
 }
 
-// every question, with plm's answers
 const qs=document.getElementById("questions");
 for(const[k,name]of kinds){
   qs.append(el("h2",{textContent:name}));

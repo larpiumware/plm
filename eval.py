@@ -1,9 +1,3 @@
-"""Scores how good Moth's answers are, from 0% to 100%, then opens a report in your browser.
-  python3 eval.py 3.2            the newest Moth. Also works with 3.1, 3.0, 2.0, or lfm (the original LFM2.5)
-  python3 eval.py 3.2 fresh      the second test, with questions no Moth was ever picked or trained on
-  python3 eval.py 3.2 thinking   also tests with thinking on
-  python3 eval.py compare        every tested Moth side by side, without testing again (add fresh for the second test)
-Each question is asked 8 times and the scores are averaged, so luck matters less."""
 import ast, difflib, json, math, os, re, subprocess, sys, time, webbrowser
 from concurrent.futures import ThreadPoolExecutor
 
@@ -11,7 +5,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE)
 try:
     import torch
-except ImportError:   # plain python3 has no torch: restart inside the project's env, which does
+except ImportError:
     env = os.path.join(HERE, "env", "bin", "python")
     if sys.executable == env or not os.path.exists(env):
         sys.exit("torch is missing. Install it with: pip install torch")
@@ -23,10 +17,8 @@ import eval_fresh
 from sandbox import isolated, unsafe
 
 TRIES, TEMP = 8, 0.5
-LEVELS = [("off", 1), ("some", 4), ("hard", 8)]   # same names as the chat's thinking slider
+LEVELS = [("off", 1), ("some", 4), ("hard", 8)]
 
-# ---------- the questions ----------
-# python: (what it should do, function name, tests as (arguments, expected result))
 PYTHON = [
     ("returns the reverse of a string", "reverse_string", [(("hello",), "olleh"), (("",), "")]),
     ("adds two numbers", "add", [((2, 3), 5), ((-1, 1), 0)]),
@@ -50,7 +42,6 @@ PYTHON = [
     ("returns a string repeated n times", "repeat_string", [(("ab", 3), "ababab"), (("x", 0), "")]),
 ]
 
-# more checks for each function: (a version that is known to be right, more things to try it on)
 MORE = {
     "reverse_string": (lambda s: s[::-1], ["a", "lamp on", "racecar"]), "add": (lambda a, b: a + b, [(0, 0), (1.5, 2), (100, -50)]),
     "multiply": (lambda a, b: a * b, [(-2, 3), (7, 7), (0.5, 4)]), "square": (lambda n: n * n, [0, 12, 1.5]),
@@ -66,7 +57,6 @@ MORE = {
 FIB = [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55]
 PYTHON = [(d, n, tests, MORE[n][0], [a if isinstance(a, tuple) else (a,) for a in MORE[n][1]]) for d, n, tests in PYTHON]
 
-# html, css and javascript: (request, things the answer must contain, as regular expressions)
 WEB = [
     ("write an html button that says click me", [r"<button", r"click me"]),
     ("write an html link to google.com", [r"<a\b", r"href", r"google"]),
@@ -78,7 +68,6 @@ WEB = [
     ("write a javascript function that adds two numbers", [r"function|=>", r"return", r"\+"]),
 ]
 
-# knowledge: (question, accepted answers)
 KNOWLEDGE = [
     ("what is the capital of france?", ["paris"]),
     ("what is the capital of japan?", ["tokyo"]),
@@ -97,16 +86,13 @@ KNOWLEDGE = [
     ("at what temperature in celsius does water freeze?", ["0", "zero"]),
 ]
 
-# ---------- the reasoning test ----------
 WORDS = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty".split()
 
 
 def number(n):
-    """Accept the number as digits or as a word."""
     return [str(n)] + ([WORDS[n]] if n < len(WORDS) else [])
 
 
-# math word problems: (question, the answer)
 MATH = [
     ("tom has 3 apples and buys 2 more. how many apples does he have now?", 5),
     ("a box has 10 pencils. you take out 4. how many pencils are left?", 6),
@@ -120,7 +106,6 @@ MATH = [
     ("what is 9 minus 4?", 5),
 ]
 
-# logic: (question, accepted answers)
 LOGIC = [
     ("all cats are animals. tom is a cat. is tom an animal?", ["yes"]),
     ("if it rains, the ground gets wet. it is raining. is the ground wet?", ["yes"]),
@@ -134,7 +119,6 @@ LOGIC = [
     ("which one is not a fruit: apple, banana, carrot?", ["carrot"]),
 ]
 
-# reading: (short text and a question about it, accepted answers)
 READING = [
     ("mia has a red bike. she rides it to school every day. what color is mia's bike?", ["red"]),
     ("the dog barked at the mailman. who did the dog bark at?", ["mailman"]),
@@ -148,10 +132,9 @@ READING = [
 
 
 def follow(rule, t):
-    """How well a reply follows an instruction: (0 to 1, why)."""
     kind, *a = rule.split(":")
     words = re.findall(r"[a-z']+", t.lower())
-    if kind == "only":   # full marks for just the word, less the more it adds
+    if kind == "only":
         return (1 / len(words) if a[0] in words else 0), f"{len(words)} words, wanted only {a[0]}"
     if kind == "caps":
         return (1 if a[0].upper() in t else 0), f"looked for {a[0].upper()}"
@@ -170,7 +153,6 @@ def follow(rule, t):
 
 
 def ask(rule):
-    """The instruction as Moth reads it."""
     kind, *a = rule.split(":")
     return {"only": "reply with only the word {0}", "caps": "say {0} in all capital letters", "count": "count from {0} to {1}",
             "backwards": "write the word {0} backwards", "name": "name {1} {0}s", "starts": "write a sentence that starts with the word {0}"}[kind].format(*a)
@@ -180,11 +162,9 @@ NAMES = {"color": set("red blue green yellow orange purple pink black white brow
          "animal": set("dog cat horse cow pig sheep goat lion tiger bear elephant giraffe zebra monkey wolf fox rabbit mouse rat deer duck chicken bird eagle owl penguin fish shark whale dolphin snake frog turtle lizard crocodile kangaroo koala panda cheetah leopard hippo rhino camel bee ant moth butterfly spider".split())}
 INSTRUCTIONS = ["only:yes", "caps:hello", "count:1:5", "backwards:moth", "name:color:3", "starts:today"]
 
-# chat: no single right answer, so this checks the reply reads like real English
 CHAT = ["hi! who are you?", "how are you today?", "tell me a joke", "what's your favorite color?",
         "can you help me with my homework?", "thanks for your help!"]
 
-# ---------- checking answers ----------
 RUNNER = """
 import json, sys
 code, name, tests = json.loads(sys.stdin.read())
@@ -215,7 +195,6 @@ def code_part(text):
 
 
 def check_python(text, name, tests):
-    """10% for code that runs, 10% for having the function, 80% for the share of checks it passes."""
     code = code_part(text)
     why = unsafe(code)
     if why:
@@ -245,8 +224,7 @@ COMMON = set()
 
 
 def check_chat(text):
-    """Real words, times how much of it isn't repeated, times how close it is to chat length."""
-    if not COMMON:   # real English words: from the stories and the everyday-question answers
+    if not COMMON:
         for f in ["stories.txt", "data/dolly.jsonl"]:
             if os.path.exists(f):
                 COMMON.update(re.findall(r"[a-z']+", open(f, encoding="utf-8", errors="ignore").read().lower()))
@@ -260,12 +238,10 @@ def check_chat(text):
     return known * fresh * short, f"{known:.0%} real words, {fresh:.0%} not repeated, {len(text)} characters"
 
 
-# ---------- all the moths side by side ----------
 MODELS = [("plm 2.0", "2.0"), ("original lfm2.5", "lfm"), ("plm 3.0", "3.0"), ("plm 3.1", "3.1"), ("plm 3.2", "3.2")]
 
 
 def compare(fresh=""):
-    """One report with a column per model, from the saved reports. Thinking is off, so it's the same test for each."""
     models = [(name, json.load(open(p))) for name, v in MODELS if os.path.exists(p := f"eval_report_{v}{fresh}.json")]
     if not models:
         sys.exit("Nothing to compare yet. Run: python3 eval.py 3.1")
@@ -286,19 +262,17 @@ def save(report, name):
     with open(name + ".json", "w") as f:
         json.dump(report, f, indent=1)
     page = open("eval_page.html", encoding="utf-8").read()
-    data = json.dumps(report).replace("</", "<\\/")   # keep answers from closing the script tag
+    data = json.dumps(report).replace("</", "<\\/")
     with open(name + ".html", "w", encoding="utf-8") as f:
         f.write(page.replace("%%MODEL%%", report["model"]).replace("%%DATA%%", data))
 
 
-# ---------- running everything ----------
 KINDS = [["python", "python", "checks passed when run"], ["web", "html, css & js", "right parts"], ["knowledge", "knowledge", "right answers"],
          ["chat", "chat", "reads like english"], ["math", "math", "right answers"], ["logic", "logic", "right answers"],
          ["reading", "reading", "right answers"], ["instructions", "instructions", "followed"]]
 
 
 def questions(src):
-    """(kind, question, check) for every question in the main test or the fresh one."""
     fact = lambda accepted: lambda t: check_knowledge(t, accepted)
     return ([("python", f"write a python function called {n} that {d}", lambda t, n=n, ts=ts + [(a, f(*a)) for a in more]: check_python(t, n, ts))
              for d, n, ts, f, more in src.PYTHON]
@@ -323,7 +297,7 @@ def main():
     else:
         import mlx.core as mx
         from moth3 import ADAPTERS, answer3, load3, samples
-        folder = ADAPTERS.get(version)   # none for the original
+        folder = ADAPTERS.get(version)
         if folder and not os.path.exists(folder + "/adapters.safetensors"):
             sys.exit(f"No trained plm {version} yet. Run: python3 train3.py")
         model, reply_to, seed = load3(folder), answer3, mx.random.seed
@@ -343,11 +317,11 @@ def main():
     else:
         tries = samples(model, [q for _, q, _ in tasks], TRIES, TEMP)
     results = []
-    with ThreadPoolExecutor(4) as pool:   # python answers run as separate programs, so a few can be checked at once
+    with ThreadPoolExecutor(4) as pool:
         for (kind, q, check), texts in zip(tasks, tries):
             graded = [(*g, t) for g, t in zip(pool.map(check, texts), texts)]
             mean = average(g[0] for g in graded)
-            typical = min(graded, key=lambda g: abs(g[0] - mean))   # the report shows the answer closest to the average
+            typical = min(graded, key=lambda g: abs(g[0] - mean))
             results.append({"kind": kind, "question": q, "levels": {"off": {
                 "score": mean, "tries": [round(g[0], 4) for g in graded], "why": typical[1], "answer": typical[2]}}})
     levels = LEVELS if "thinking" in sys.argv else LEVELS[:1]

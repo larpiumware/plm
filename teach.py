@@ -1,10 +1,8 @@
-"""Teaches Moth Mini to answer. Run after mini.py: python teach.py"""
 import random
 import torch
 import torch.nn.functional as F
 from mini import Moth, device, BLOCK
 
-# (ways of asking, ways of answering). Add your own lines!
 CHATS = [
     (["hi", "hello", "hey", "yo", "sup"], ["hey! i'm moth.", "hi there. the lamp is on.", "yo. what's up?"]),
     (["how are you", "how are u", "you good", "how r u"], ["pretty good, just fluttering.", "good! how are you?"]),
@@ -20,7 +18,6 @@ CHATS = [
     (["cool", "nice", "lol", "haha"], ["hehe.", "i try."]),
 ]
 
-# facts: (ways of naming the question, the answer)
 FACTS = [
     (["color of the sky", "color is the sky"], "the sky is blue."),
     (["color of grass", "color is grass"], "grass is green."),
@@ -39,7 +36,6 @@ STARTS = ["", "what is the ", "whats the ", "what ", "tell me the ", "can you te
 for names, answer in FACTS:
     CHATS.append(([s + n for n in names for s in STARTS], [answer]))
 
-# things it should admit it doesn't know
 CHATS.append(([s + w for w in ["meaning of life", "weather", "news", "price of bitcoin", "tallest mountain",
                "president", "recipe for cake", "score of the game"] for s in STARTS], ["i don't know that yet."]))
 
@@ -48,7 +44,7 @@ def example():
     asks, answers = random.choice(CHATS)
     q = random.choice(asks) + random.choice(["", "", "?", "!", " moth", " bro"])
     text = f"U: {q}\nM: {random.choice(answers)}\n"
-    while len(text.encode()) < BLOCK + 1:          # fill the window with more chats
+    while len(text.encode()) < BLOCK + 1:
         asks, answers = random.choice(CHATS)
         text += f"U: {random.choice(asks)}\nM: {random.choice(answers)}\n"
     return list(text.encode()[:BLOCK + 1])

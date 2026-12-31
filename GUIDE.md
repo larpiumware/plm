@@ -10,7 +10,7 @@ The details behind the [README](README.md).
 | plm 2.0 | trained from scratch on stories, code and chats | 27.14% | |
 | plm 3.0 | LFM2.5-350M by Liquid AI, trained further to have its own personality | 84.08% | 80.50% |
 | plm 3.1 | trained again, with code that was run and facts that were checked | 91.07% | 90.97% |
-| plm 3.2 | 3.1 with more practice, and its new name | 92.06% | 89.76% |
+| plm 3.2 | 3.1 with more practice, and its new name | 92.92% | 89.68% |
 | original LFM2.5-350M | for comparison, without the extra training | 91.59% | 91.41% |
 
 None of them clearly beats the original yet. The margin of error is about 4 points, so 3.1 and 3.2 are both about level with it.
@@ -78,7 +78,7 @@ When you ask for a web page, plm writes the words and the app adds the design. T
 ## Change plm
 
 1. Edit PLM's personality in `voice.py`.
-2. `env/bin/python train3.py` trains it. This takes about an hour. (The released 3.2 is 3.1 trained further in two ways and averaged, so yours will differ.)
+2. `env/bin/python train3.py` trains it. This takes about an hour. (The released 3.2 is 3.1 trained further in several rounds and averaged, with extra lessons from `lessons.py`, so yours will differ.)
 3. `env/bin/python eval.py 3.2` tests it.
 4. `env/bin/python -m pip install onnx onnxruntime`, then `env/bin/python build_web.py` remakes the browser version in `docs/`.
 

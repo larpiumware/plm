@@ -1,5 +1,3 @@
-"""Trains Moth 2 from scratch-grown weights: chat + Python + web code + more. Run: python train.py
-Stop any time with Ctrl+C; running it again picks up where it left off."""
 import ast, glob, hashlib, json, math, os, random, re, subprocess, sys, sysconfig, time, urllib.request
 import torch
 import torch.nn.functional as F
@@ -8,14 +6,12 @@ from mini import Moth, device
 DIR, SAVE, START_FROM = "data", "moth.pt", "code.pt"
 DIM, HEADS, LAYERS, BLOCK, BATCH = 384, 6, 6, 512, 16
 STEPS, LR, WARMUP = 19000, 5e-4, 300
-END, USER, MOTH = 0, 1, 2   # special bytes: end of file/message, user speaks, moth speaks
-# how often each kind of text shows up in training
+END, USER, MOTH = 0, 1, 2
 MIX = {"chat": 0.40, "python": 0.20, "web": 0.20, "other": 0.08, "stories": 0.12}
 DOWNLOADS = {
     "dolly.jsonl": "https://huggingface.co/datasets/databricks/databricks-dolly-15k/resolve/main/databricks-dolly-15k.jsonl",
     "code_alpaca.json": "https://huggingface.co/datasets/sahil2801/CodeAlpaca-20k/resolve/main/code_alpaca_20k.json",
 }
-# only code from installed libraries and toolchains, never the user's own projects
 THIRD_PARTY = ("/node_modules/", "/.rustup/", "/opt/homebrew/Cellar/", "/opt/homebrew/lib/", "/.nvm/", "/.cargo/registry/")
 WEB, OTHER = ["html", "css", "js", "ts"], ["rs", "c", "h", "sh", "java", "swift", "rb", "go"]
 
@@ -25,7 +21,6 @@ def chat(q, a):
 
 
 def clean(src):
-    """True for readable source: no special bytes, not minified."""
     if any(b in src for b in (b"\x00", b"\x01", b"\x02")):
         return False
     lines = src.split(b"\n")
@@ -55,13 +50,12 @@ def find(exts):
     found = subprocess.run(["find", home, "/opt/homebrew", "-type", "f", "(", *names, ")", "-not", "-name", "*.min.*"],
                            capture_output=True, text=True).stdout.split("\n")
     files = sorted(f for f in found if any(t in f for t in THIRD_PARTY) and "/Library/" not in f
-                   and "/share/doc/rust/" not in f)   # rust docs are machine-made html
+                   and "/share/doc/rust/" not in f)
     random.Random(0).shuffle(files)
     return files
 
 
 def docstring_chats(paths):
-    """Turns documented Python functions into 'write a function that...' requests."""
     asks = ["write a python function called {name} that {what}", "can you write a python function that {what}? call it {name}",
             "python function {name}: {what}", "write code for this: {what} ({name})"]
     out, n = bytearray(), 0
@@ -73,7 +67,6 @@ def docstring_chats(paths):
             continue
         for node in ast.walk(tree):
             args = isinstance(node, ast.FunctionDef) and [a.arg for a in node.args.args]
-            # skip methods: they only work inside their class, and taught moth to write "self" everywhere
             doc = args is not False and args[:1] not in (["self"], ["cls"]) and ast.get_docstring(node)
             code = doc and ast.get_source_segment(src, node)
             first = doc and doc.strip().split("\n")[0].strip()
@@ -104,7 +97,7 @@ def build_data():
     for d in json.load(open(f"{DIR}/code_alpaca.json", encoding="utf-8")):
         rows.append(chat(d["instruction"] + ("\n\n" + d["input"] if d["input"] else ""), d["output"]))
     sys.path.insert(0, ".")
-    from teach import CHATS   # moth's own personality lines
+    from teach import CHATS
     for asks, answers in CHATS:
         rows += [chat(q, random.choice(answers)) for q in asks for _ in range(3)]
     doc, ndoc = docstring_chats(py)
@@ -122,7 +115,7 @@ def build_data():
 def load_model(path=SAVE):
     model = Moth(DIM, HEADS, LAYERS, BLOCK).to(device)
     ck = None
-    for p in (path, START_FROM):   # grow from the code model if moth.pt doesn't exist yet
+    for p in (path, START_FROM):
         if os.path.exists(p):
             ck = torch.load(p, map_location=device)
             model.load_state_dict(ck["model"])
@@ -136,7 +129,7 @@ class Mix:
         self.data = {}
         for name in MIX:
             d = torch.frombuffer(bytearray(open(f"{DIR}/{name}.bin", "rb").read()), dtype=torch.uint8).long()
-            cut = int(len(d) * 0.99)   # last 1% is never trained on, to check it isn't just memorizing
+            cut = int(len(d) * 0.99)
             self.data[name] = d[:cut] if split == "train" else d[cut:]
         self.names, self.weights = list(MIX), list(MIX.values())
 
@@ -144,7 +137,7 @@ class Mix:
         name = random.choices(self.names, self.weights)[0]
         d = self.data[name]
         j = random.randint(0, len(d) - BLOCK - 2)
-        if name == "chat":   # start chats at the beginning of a question
+        if name == "chat":
             hit = (d[j:j + 4000] == USER).nonzero()
             j = min(j + int(hit[0]) if len(hit) else j, len(d) - BLOCK - 2)
         return d[j:j + BLOCK + 1]
@@ -193,7 +186,7 @@ def main():
                 v = sum(lossof(model, *val.batch()).item() for _ in range(20)) / 20
             model.train()
             torch.save({"model": model.state_dict(), "opt": opt.state_dict(), "step": step + 1}, SAVE + ".part")
-            os.replace(SAVE + ".part", SAVE)   # chat.py may be reading it, so swap in whole
+            os.replace(SAVE + ".part", SAVE)
             print(f"--- saved. unseen-text loss {v:.2f} ---", flush=True)
             for q in ["hi! who are you?", "write a python function that reverses a string"]:
                 print(f"you: {q}\nmoth: {answer(model, [], q, drafts=1)[0]}", flush=True)

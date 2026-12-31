@@ -1,7 +1,5 @@
-// Connects plm to MCP servers (the "Streamable HTTP" kind), and reads the tool calls plm writes. Used by the website and the Mac version.
-// send(url, headers, body, signal) -> {status, session, type, text}. The website asks the server itself; on a Mac, chat.py passes it on.
 const VERSION="2025-06-18";
-export function goodUrl(u){   // https, or something running on this computer
+export function goodUrl(u){
   let x;try{x=new URL(u)}catch{return false}
   return x.protocol==="https:"||(x.protocol==="http:"&&["localhost","127.0.0.1","[::1]"].includes(x.hostname));
 }
@@ -11,7 +9,7 @@ export async function direct(url,headers,body,signal){
   catch(e){if(signal?.aborted)throw e;throw new Error("Couldn't reach it. It may be off, or it may not allow websites to connect. The Mac version of plm can still use those.")}
   const type=r.headers.get("content-type")||"",out={status:r.status,session:r.headers.get("mcp-session-id"),type,text:""};
   if(!type.includes("event-stream")){out.text=await r.text();return out}
-  const id=JSON.parse(body).id,reader=r.body.getReader(),dec=new TextDecoder();   // a stream may stay open, so stop at our answer
+  const id=JSON.parse(body).id,reader=r.body.getReader(),dec=new TextDecoder();
   for(;;){const{value,done}=await reader.read();if(value)out.text+=dec.decode(value,{stream:true});if(done||find(out.text,id)){reader.cancel().catch(()=>{});return out}}
 }
 export async function viaMac(url,headers,body,signal){
@@ -19,7 +17,7 @@ export async function viaMac(url,headers,body,signal){
   if(!r.ok)throw new Error("plm couldn't pass that on. Is python3 chat.py running?");
   const d=await r.json();if(d.error)throw new Error(d.error);return d;
 }
-function find(text,id){   // our answer inside an event stream
+function find(text,id){
   for(const ev of text.split(/\r?\n\r?\n/)){
     const data=ev.split(/\r?\n/).filter(l=>l.startsWith("data:")).map(l=>l.slice(5).trimStart()).join("\n");
     try{const m=JSON.parse(data);if(m.id===id&&("result"in m||"error"in m))return m}catch{}
@@ -48,16 +46,15 @@ export async function connect(server,send,signal){
   await rpc("notifications/initialized",{},true);
   const tools=[];let cursor;
   do{const r=await rpc("tools/list",cursor?{cursor}:{});tools.push(...r.tools||[]);cursor=r.nextCursor}while(cursor&&tools.length<200);
-  return{tools,async call(name,args,stop){   // its own stop: the connection outlives the message it was made for
+  return{tools,async call(name,args,stop){
     const r=await rpc("tools/call",{name,arguments:args},false,stop??null);
     const text=(r.content||[]).map(c=>c.type==="text"?c.text:c.type==="resource"?c.resource?.text||"":`[${c.type}]`).join("\n")||(r.structuredContent?JSON.stringify(r.structuredContent):"done");
     return{ok:!r.isError,text};
   }};
 }
 
-// ---------- what plm sees ----------
 const words=t=>new Set((t.toLowerCase().match(/[a-z]{3,}/g)||[]));
-export function forPlm(list,message,max=8){   // [{tool,server}] -> a short, simple list: plm is small, so it only gets the tools that fit best
+export function forPlm(list,message,max=8){
   const want=words(message),used=new Set();
   return list.map((x,i)=>({...x,i,fit:[...words(x.tool.name.replace(/[_-]/g," ")+" "+(x.tool.description||""))].filter(w=>want.has(w)).length}))
     .sort((a,b)=>b.fit-a.fit||a.i-b.i).slice(0,max).map(x=>{
@@ -72,7 +69,7 @@ export function forPlm(list,message,max=8){   // [{tool,server}] -> a short, sim
     });
 }
 export const CALL=/<\|tool_call_start\|>([\s\S]*?)(?:<\|tool_call_end\|>|$)/;
-export function readCalls(src){   // [name(a="x", b=2), ...] as plm writes it. Only read, never run. null if it isn't right
+export function readCalls(src){
   let i=0;
   const ws=()=>{while(/\s/.test(src[i]||""))i++},bad=()=>{throw 0},eat=c=>{ws();if(src[i]!==c)bad();i++},at=c=>{ws();return src[i]===c};
   const word=()=>{ws();const m=/^[A-Za-z_]\w*/.exec(src.slice(i));if(!m)bad();i+=m[0].length;return m[0]};
@@ -96,7 +93,7 @@ export function readCalls(src){   // [name(a="x", b=2), ...] as plm writes it. O
   }catch(e){if(e===0)return null;throw e}
 }
 const WORDS=Object.assign(Object.create(null),{True:true,False:false,None:null,true:true,false:false,null:null});
-export function tidyArgs(args,schema={}){   // "5" where a number is wanted, and the other way round
+export function tidyArgs(args,schema={}){
   return Object.fromEntries(Object.entries(args).map(([k,v])=>{
     const t=[].concat(schema.properties?.[k]?.type||[]);
     if(t.includes("string")&&typeof v==="number")v=String(v);

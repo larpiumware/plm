@@ -1,5 +1,3 @@
-"""How Moth answers: it writes several ideas at once and keeps the best one.
-More ideas = more thinking (the slider in the chat page picks how many)."""
 import ast, math, re
 import torch
 import torch.nn.functional as F
@@ -8,8 +6,6 @@ END, USER, MOTH = 0, 1, 2
 
 
 def prompt(history, text, room=320, each=100):
-    """The conversation so far, newest last, trimmed to what fits in Moth's memory.
-    Earlier messages are cut to their most useful part, so one long reply can't push out the rest."""
     p = bytes([USER]) + text.encode()[-room:] + bytes([MOTH])
     for who, t in reversed(history):
         t = t.encode()
@@ -17,12 +13,10 @@ def prompt(history, text, room=320, each=100):
         if len(p) + len(piece) > room:
             break
         p = piece + p
-    return p[p.index(USER):]   # never start halfway through a turn
+    return p[p.index(USER):]
 
 
 def score(text, confidence, finished):
-    """Higher is better: confident, finished, not repeating itself, and Python that parses.
-    Returns the score and the reasons, so the chat can show how Moth judged each draft."""
     s, why = confidence, [f"{math.exp(confidence):.0%} sure"]
     if not finished:
         s -= 0.5
@@ -33,7 +27,7 @@ def score(text, confidence, finished):
         why.append("repeats itself")
     if re.match(r"\s*(def |class |import |from \S+ import |for |while |if |print\()", text):
         try:
-            ast.parse(text)   # only parsed, never run
+            ast.parse(text)
             s += 0.5
             why.append("valid python")
         except Exception:
@@ -47,7 +41,6 @@ LANGS = [("html", r"\bhtml\b|<\w+"), ("css", r"\bcss\b"), ("javascript", r"\b(ja
 
 
 def opening(text):
-    """Moth's first thought: what kind of message this is and how to answer it."""
     t = text.strip()
     quote = t if len(t) <= 70 else t[:67] + "..."
     low = t.lower()
@@ -66,7 +59,6 @@ def opening(text):
 
 
 def verdict(i, it, picked=None):
-    """One sentence judging an answer, in Moth's own words."""
     sure = it["why"][0]
     good = [w for w in it["why"] if w == "valid python"]
     bad = [{"ran out of room": "it ran out of room before finishing", "repeats itself": "it repeats itself",
@@ -80,12 +72,10 @@ def verdict(i, it, picked=None):
 
 
 def clip(row, start):
-    """One idea's text so far: everything Moth wrote up to its end marker."""
     return bytes(row[start:]).split(bytes([END]))[0].decode("utf-8", errors="replace").strip()
 
 
 def judge(ideas):
-    """Picks the best idea and yields the reasons, then the final answer."""
     drafts = len(ideas)
     best = max(range(drafts), key=lambda i: (bool(ideas[i]["text"]), ideas[i]["score"]))
     ideas[best]["picked"] = True
@@ -105,7 +95,6 @@ def judge(ideas):
 
 @torch.no_grad()
 def think(model, history, text, drafts=1, length=450, temp=None, every=8, top_p=0.95):
-    """Yields what Moth is doing as it goes: steps, the ideas so far, then the final answer."""
     model.eval()
     dev = next(model.parameters()).device
     block = model.pos.num_embeddings
@@ -121,7 +110,6 @@ def think(model, history, text, drafts=1, length=450, temp=None, every=8, top_p=
     shown = p.decode("utf-8", errors="replace").replace("\x01", "\n[you] ").replace("\x02", "\n[plm] ").replace("\x00", "").strip()
     yield {"type": "context", "text": shown, "tokens": len(p), "limit": block}
     idx = torch.tensor([list(p)] * drafts, device=dev)
-    # the first answer is careful, later ones get bolder, so more thinking explores more different ideas
     temps = torch.full((drafts, 1), temp, device=dev) if temp else torch.linspace(0.3, 0.9, drafts, device=dev)[:, None] if drafts > 1 else torch.full((1, 1), 0.35, device=dev)
     logp = torch.zeros(drafts, device=dev)
     count = torch.zeros(drafts, device=dev)
@@ -129,7 +117,7 @@ def think(model, history, text, drafts=1, length=450, temp=None, every=8, top_p=
     for n in range(length):
         logits = model(idx[:, -block:])[:, -1].float()
         probs = F.softmax(logits / temps, dim=-1)
-        if top_p:   # only pick from the likeliest characters that together make up top_p of the chance
+        if top_p:
             sp, si = probs.sort(dim=-1, descending=True)
             sp[(sp.cumsum(-1) - sp) > top_p] = 0
             probs = torch.zeros_like(probs).scatter_(-1, si, sp)
@@ -154,15 +142,14 @@ def think(model, history, text, drafts=1, length=450, temp=None, every=8, top_p=
 
 
 def answer(model, history, text, drafts=1, **kw):
-    """The final answer and all the ideas, without the live updates."""
     for event in think(model, history, text, drafts, **kw):
         pass
     return event["reply"], event["ideas"]
 
 
-if __name__ == "__main__":   # self-check for the parts that don't need a trained model
+if __name__ == "__main__":
     assert prompt([["you", "hi"], ["moth", "hey"]], "yo") == b"\x01hi\x02hey\x00\x01yo\x02"
-    assert prompt([["moth", "x" * 400]], "yo") == b"\x01yo\x02"   # a reply with no question before it is dropped
+    assert prompt([["moth", "x" * 400]], "yo") == b"\x01yo\x02"
     assert prompt([["you", "q" * 400], ["moth", "a" * 400]], "yo") == b"\x01" + b"q" * 100 + b"\x02" + b"a" * 100 + b"\x00\x01yo\x02"
     assert "greeting" in opening("hi moth") and "python" in opening("write a python function") and "html" in opening("make an html button")
     assert "asking" in opening("what is the capital of france?")

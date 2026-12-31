@@ -1,6 +1,3 @@
-"""A second test with questions written after Moth 3.0, never used to pick or train a Moth.
-It shows whether a better score on the main test is real. Run: python3 eval.py fresh 3.1"""
-
 PYTHON = [
     ("returns the last character of a string", "last_char", [(("moth",), "h"), (("a",), "a")], lambda s: s[-1], [("lamp",), ("hello world",), ("12",)]),
     ("returns true if a number is odd", "is_odd", [((3,), True), ((4,), False)], lambda n: n % 2 == 1, [(0,), (-1,), (101,)]),

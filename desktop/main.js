@@ -1,7 +1,6 @@
-// The plm desktop app: starts plm's server (chat.py) in the background and shows it in its own window.
 const{app,BrowserWindow,Menu,dialog,session,shell,systemPreferences}=require("electron");
 const{spawn}=require("child_process"),fs=require("fs"),path=require("path");
-const HOME=require("./where.json").folder,URL_="http://127.0.0.1:8377/";   // where.json is written by build.js. the port never changes, because your chats are saved under it
+const HOME=require("./where.json").folder,URL_="http://127.0.0.1:8377/";
 let server=null,win=null,quitting=false,log="";
 
 function fail(why){dialog.showErrorBox("plm couldn't start",why);quitting=true;app.quit()}
@@ -30,7 +29,7 @@ else{
   app.on("second-instance",()=>{if(win){if(win.isMinimized())win.restore();win.focus()}});
   app.whenReady().then(()=>{
     const ours=o=>o.startsWith("http://127.0.0.1:8377");
-    session.defaultSession.setPermissionRequestHandler(async(wc,what,done,d)=>{   // plm may only use the microphone and copy text
+    session.defaultSession.setPermissionRequestHandler(async(wc,what,done,d)=>{
       if(!ours(d.requestingUrl||wc.getURL()))return done(false);
       if(what==="media")return done(!(d.mediaTypes||[]).includes("video")&&await systemPreferences.askForMediaAccess("microphone"));
       done(what==="clipboard-sanitized-write");

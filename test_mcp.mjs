@@ -1,4 +1,3 @@
-// Checks docs/mcp.js. Run: node test_mcp.mjs
 import assert from "node:assert/strict";
 import{connect,forPlm,goodUrl,readCalls,tidyArgs,CALL}from"./docs/mcp.js";
 assert.deepEqual(readCalls(`[a(x="it's, (ok)", n=-2.5, t=True, l=[1, 'b'], d={"k": None}), b_2()]`),[{name:"a",args:{x:"it's, (ok)",n:-2.5,t:true,l:[1,"b"],d:{k:null}}},{name:"b_2",args:{}}]);
@@ -8,7 +7,6 @@ assert.deepEqual(tidyArgs({a:5,b:"7",c:"True"},{properties:{a:{type:"string"},b:
 assert(goodUrl("https://x.com/mcp")&&goodUrl("http://localhost:3000")&&!goodUrl("http://x.com")&&!goodUrl("file:///etc")&&!goodUrl("hi"));
 const t=(name,description)=>({tool:{name,description,inputSchema:{}},server:{}});
 assert.deepEqual(forPlm([t("a-b","x"),t("a.b","y"),t("weather","city weather")],"weather please",2).map(x=>x.name),["weather","a_b"]);
-// a pretend server: answers once as json and once as a stream, needs the session it gave out
 const seen=[],send=async(url,h,body)=>{
   const m=JSON.parse(body);seen.push(m.method);
   if(m.method!=="initialize")assert.equal(h["Mcp-Session-Id"],"s1");

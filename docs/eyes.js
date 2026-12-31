@@ -1,11 +1,9 @@
-// Reads what you attach, inside your browser: a small vision model looks at pictures, and text is taken out of PDFs and files.
-// plm itself only reads text, so it gets what this finds as notes.
 import{AutoModelForImageTextToText,AutoProcessor,RawImage,env,pipeline}from"https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.4.0";
 const EYES="onnx-community/LFM2.5-VL-450M-ONNX",VERSION="24e63007ff1aaafbde27c89eb01a0513f4f61482";
 const PDF="https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/";
-const say=m=>Object.assign(new Error(m),{plain:true});   // plain: written for the person, so the page shows it as it is
+const say=m=>Object.assign(new Error(m),{plain:true});
 
-async function online(load){   // these models come from the internet once; brain.js uses the same settings for its own files, so they're put back after
+async function online(load){
   const{allowRemoteModels,allowLocalModels,useBrowserCache}=env;
   Object.assign(env,{allowRemoteModels:true,allowLocalModels:false,useBrowserCache:true});
   try{return await load()}finally{Object.assign(env,{allowRemoteModels,allowLocalModels,useBrowserCache})}
@@ -30,7 +28,7 @@ async function open(status){
 
 export async function look(picture,question,status){
   status("Getting my eyes ready");
-  eyes??=open(status).catch(e=>{eyes=null;throw e});   // a failed download can be tried again
+  eyes??=open(status).catch(e=>{eyes=null;throw e});
   const{processor,model}=await eyes;
   status("Looking at your picture");
   const see=async text=>{
@@ -54,7 +52,7 @@ export async function readPdf(data){
   return text.trim();
 }
 
-async function sound(blob,most=Infinity){   // one channel at the speed the model listens at, and how long it is
+async function sound(blob,most=Infinity){
   const player=new AudioContext({sampleRate:16000});
   try{
     const all=await player.decodeAudioData(await blob.arrayBuffer()),n=Math.min(all.length,most*16000),mono=new Float32Array(n);
@@ -63,24 +61,22 @@ async function sound(blob,most=Infinity){   // one channel at the speed the mode
   }finally{player.close()}
 }
 async function words(audio,status,doing){
-  if(audio.reduce((m,x)=>Math.max(m,Math.abs(x)),0)<.01)return"";   // silence: the model makes words up if it gets nothing
+  if(audio.reduce((m,x)=>Math.max(m,Math.abs(x)),0)<.01)return"";
   status("Getting my ears ready");
   ears??=online(()=>pipeline("automatic-speech-recognition","onnx-community/whisper-base",{revision:"27a07b4b52b3a4c5886134bb4320e93e1a4bbc7c",dtype:"q8",device:"wasm"}))
     .catch(e=>{ears=null;console.error(e);throw say("I couldn't load my ears. Check your internet connection and try again.")});
   const listen=await ears;
   status(doing);
   const{text}=await listen(audio,{chunk_length_s:30,stride_length_s:5,language:navigator.language.split("-")[0],task:"transcribe"});
-  return text.replace(/\[[^\]]*\]|\([^)]*\)|[♪♫]/g," ").replace(/\s+/g," ").trim();   // notes like [Music] aren't words
+  return text.replace(/\[[^\]]*\]|\([^)]*\)|[♪♫]/g," ").replace(/\s+/g," ").trim();
 }
-// voice typing in the mac app: turns a recording into words on this computer
 export async function hear(blob,status){return words((await sound(blob)).audio,status,"Writing down what you said")}
 
-// an mp3 or another recording you attach. plm hears the words in it, not the music
 const MOST=10*60;
 export async function listen(file,status){
   status("Opening the recording");
   const{audio,seconds}=await sound(file,MOST),long=`${Math.floor(seconds/60)}:${String(Math.round(seconds%60)).padStart(2,"0")}`;
   let text=await words(audio,status,"Listening to the recording");
-  if(seconds>2.5&&/^(?:you|thank you|thanks for watching|bye|so)?[\s.!]*$/i.test(text))text="";   // what this model writes when there's no speech
+  if(seconds>2.5&&/^(?:you|thank you|thanks for watching|bye|so)?[\s.!]*$/i.test(text))text="";
   return`It is ${long} long. `+(text?`${seconds>MOST?"This is what is said in the first 10 minutes":"This is what is said in it"}: "${text}"`:"There are no clear words in it. It may be music or noise.");
 }

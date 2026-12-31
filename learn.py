@@ -1,14 +1,10 @@
-"""Teaches Moth from your feedback in the chat: answers you marked good, and the corrections you taught it.
-Run: python3 learn.py       teaches Moth 3.2 (or 2.0, if 3.2 isn't trained yet)
-     python3 learn.py 2.0   teaches Moth 2.0
-Makes a backup of Moth first."""
 import json, os, random, shutil, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE)
 try:
     import torch
-except ImportError:   # plain python3 has no torch: restart inside the project's env, which does
+except ImportError:
     env = os.path.join(HERE, "env", "bin", "python")
     if sys.executable == env or not os.path.exists(env):
         sys.exit("torch is missing. Install it with: pip install torch")
@@ -18,11 +14,10 @@ from train import BLOCK, BATCH, SAVE, Mix, chat, load_model, lossof, device
 from think import answer
 
 FEEDBACK, BACKUP = "data/feedback.jsonl", "moth_before_learn.pt"
-STEPS, LR = 300, 1e-4   # short and gentle, so moth learns your examples without forgetting the rest
+STEPS, LR = 300, 1e-4
 
 
 def lessons():
-    """(question, answer) pairs to learn: corrections win over a 'good' rating for the same question."""
     best = {}
     for line in open(FEEDBACK, encoding="utf-8"):
         f = json.loads(line)
@@ -31,12 +26,11 @@ def lessons():
         elif f["rating"] == "good" and f["question"] not in best:
             best[f["question"]] = f["answer"]
         elif f["rating"] == "bad" and best.get(f["question"]) == f["answer"]:
-            del best[f["question"]]   # changed your mind about it
+            del best[f["question"]]
     return list(best.items())
 
 
 def learn3(pairs):
-    """Moth 3.2's lessons: your examples mixed with its old ones, so it doesn't forget the rest."""
     import train3
     from moth3 import answer3, load3
     old = [json.loads(l) for l in open(f"{train3.DATA}/train.jsonl", encoding="utf-8")]
@@ -65,7 +59,7 @@ def main():
     if three:
         return learn3(pairs)
 
-    shutil.copy(SAVE, BACKUP)   # to undo: copy moth_before_learn.pt back over moth.pt
+    shutil.copy(SAVE, BACKUP)
     model, ck = load_model()
     opt = torch.optim.AdamW(model.parameters(), lr=LR, weight_decay=0.1)
     normal = Mix("train")
@@ -73,7 +67,7 @@ def main():
 
     def lesson_row():
         row = b""
-        while len(row) < BLOCK + 1:   # fill the window with lessons, like a page of flashcards
+        while len(row) < BLOCK + 1:
             row += random.choice(examples)
         return torch.tensor(list(row[:BLOCK + 1]))
 

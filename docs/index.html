@@ -10,7 +10,6 @@
 @font-face{font-family:Charon Mono;src:url(fonts/charon-mono-400.woff2);font-weight:400 700;font-display:swap}
 :root{--sans:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",system-ui,sans-serif;--serif:ui-serif,"New York",Georgia,serif;--mono:"Charon Mono",ui-monospace,"SF Mono",Menlo,monospace;
   --ui:var(--sans);--read:var(--serif);font-size:15.5px}
-/* themes: bg, panel (boxes), side (sidebar), ink (text), dim (quiet text), lamp (accent), line (borders) */
 :root,[data-theme=night]{color-scheme:dark;--bg:#1b1a19;--panel:#292724;--side:#141312;--ink:#f1ece1;--dim:#a8a194;--lamp:#f2c14e;--line:#38342f}
 @media (prefers-color-scheme:light){:root:not([data-theme]){color-scheme:light;--bg:#fbfaf6;--panel:#efece4;--side:#f4f2eb;--ink:#1f1d18;--dim:#656157;--lamp:#8a5a00;--line:#dedace}}
 [data-theme=day]{color-scheme:light;--bg:#fbfaf6;--panel:#efece4;--side:#f4f2eb;--ink:#1f1d18;--dim:#656157;--lamp:#8a5a00;--line:#dedace}
@@ -23,8 +22,8 @@
 [data-theme=midnight]{color-scheme:dark;--bg:#121022;--panel:#1f1b38;--side:#0b0917;--ink:#eeeaff;--dim:#a79fce;--lamp:#b8a2ff;--line:#322c54}
 [data-theme=ember]{color-scheme:dark;--bg:#1f1010;--panel:#301a19;--side:#150a0a;--ink:#ffe7dd;--dim:#c8998e;--lamp:#ff7c52;--line:#4a2926}
 [data-theme=mono]{color-scheme:dark;--bg:#000000;--panel:#161616;--side:#090909;--ink:#ffffff;--dim:#a1a1a1;--lamp:#ffffff;--line:#303030}
-[data-style=ascii]{--ui:Charon,var(--mono);--read:Charon,var(--mono)}   /* iosevka charon everywhere */
-[data-font=sf]{--mono:ui-monospace,"SF Mono",Menlo,monospace;--ui:var(--mono);--read:var(--mono);font-size:15px}   /* the first ascii look */
+[data-style=ascii]{--ui:Charon,var(--mono);--read:Charon,var(--mono)}
+[data-font=sf]{--mono:ui-monospace,"SF Mono",Menlo,monospace;--ui:var(--mono);--read:var(--mono);font-size:15px}
 [data-size=small]{font-size:13.5px}
 [data-size=large]{font-size:17px}
 *{box-sizing:border-box;margin:0;border-radius:0}
@@ -38,7 +37,6 @@ input[type=checkbox],input[type=radio]{appearance:none;-webkit-appearance:none;w
 input[type=checkbox]:checked::after,input[type=radio]:checked::after{content:"";width:8px;height:8px;background:var(--lamp)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
-/* ---------- sidebar ---------- */
 aside{width:260px;flex-shrink:0;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:14px 10px;gap:6px}
 .nav{display:flex;align-items:center;gap:14px;padding:9px 12px;border-radius:10px;text-align:left;width:100%}
 .nav:hover,.nav:focus-within{background:var(--panel)}
@@ -75,19 +73,17 @@ aside{width:260px;flex-shrink:0;background:var(--side);border-right:1px solid va
 #avatar{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);font:600 .85rem var(--mono);flex-shrink:0}
 #gear small{display:block;color:var(--dim);font-size:.75rem;line-height:1.2}
 
-/* ---------- the mac app has no title bar, so the top of the page moves the window ---------- */
 #drag{display:none}
 .desktop #drag{display:block;position:fixed;inset:0 0 auto 0;height:36px;z-index:20;-webkit-app-region:drag}
 .desktop aside{padding-top:44px}
 .desktop #app{padding-top:40px}
 
-/* ---------- conversation ---------- */
 #app{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;padding:20px 24px 12px;overflow-x:clip}
 #app.empty{justify-content:center}
 #app.empty main{flex:0 0 auto;overflow:visible}
 #menuBtn{display:none;align-self:flex-start;color:var(--dim);padding:6px 8px}
 main{flex:1;width:100%;max-width:740px;overflow-y:auto;display:flex;flex-direction:column;gap:26px;padding:12px 4px 32px;scrollbar-width:none}
-main::-webkit-scrollbar,#chats::-webkit-scrollbar,.set-body::-webkit-scrollbar{display:none}   /* still scrolls, just without the bar */
+main::-webkit-scrollbar,#chats::-webkit-scrollbar,.set-body::-webkit-scrollbar{display:none}
 #home{text-align:center;padding-bottom:20px}
 #moth{font:10px/1.1 var(--mono);display:inline-block;text-align:left;white-space:pre;color:var(--lamp)}
 #hello{font:400 2rem/1.3 var(--read);margin-top:18px}
@@ -124,7 +120,6 @@ main::-webkit-scrollbar,#chats::-webkit-scrollbar,.set-body::-webkit-scrollbar{d
 .teach button{border:1px solid var(--line);border-radius:8px;padding:5px 12px}
 .teach .save{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 
-/* ---------- tools from mcp servers ---------- */
 .used{border:1px solid var(--line);border-radius:12px;font-size:.9rem;overflow:hidden}
 .used summary,.used>p{padding:9px 14px;color:var(--dim)}
 .used summary{cursor:pointer}
@@ -134,7 +129,6 @@ main::-webkit-scrollbar,#chats::-webkit-scrollbar,.set-body::-webkit-scrollbar{d
 .used>div{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px;border-top:1px solid var(--line)}
 .used .yes{background:var(--lamp);color:var(--bg);border-color:var(--lamp)}
 
-/* ---------- thinking ---------- */
 .thinking summary{list-style:none;display:inline-flex;align-items:center;gap:8px;cursor:pointer;color:var(--dim);font-size:.9rem;padding:2px 0}
 .thinking summary::-webkit-details-marker{display:none}
 .thinking summary:hover{color:var(--ink)}
@@ -154,7 +148,6 @@ main::-webkit-scrollbar,#chats::-webkit-scrollbar,.set-body::-webkit-scrollbar{d
 .idea-head b{color:var(--lamp);font-weight:500}
 .idea pre{font:.83rem/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink);opacity:.8;margin-top:4px;max-height:12em;overflow-y:auto}
 
-/* ---------- composer ---------- */
 form#f{width:100%;max-width:740px}
 .wrap{position:relative}
 #glow{position:absolute;inset:-26px -34px;font:12px/12px var(--mono);color:var(--lamp);text-shadow:0 0 5px var(--lamp);white-space:pre;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .5s}
@@ -167,7 +160,7 @@ textarea:focus-visible{outline:0}
 .tools{display:flex;align-items:center;gap:12px;margin-top:8px;font-size:.85rem;color:var(--dim)}
 .think-ctl{display:flex;align-items:center;gap:10px;margin-right:auto}
 .think-ctl:has(:disabled){opacity:.45}
-#level{display:inline-block;width:5.5em;color:var(--ink)}   /* fixed width so the slider never shifts */
+#level{display:inline-block;width:5.5em;color:var(--ink)}
 #think{appearance:none;-webkit-appearance:none;width:110px;height:20px;background:none;cursor:pointer}
 #think:disabled{cursor:default}
 #think::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:var(--line)}
@@ -221,7 +214,6 @@ textarea:focus-visible{outline:0}
 [hidden]{display:none!important}
 #login .back{color:var(--dim);font-size:.88rem;text-align:center}
 
-/* ---------- the website's first page ---------- */
 #front{position:fixed;inset:0;z-index:11;display:none;flex-direction:column;overflow:auto;background:var(--bg);padding:clamp(20px,4vw,48px)}
 .front #front{display:flex;visibility:visible}
 .front #login{display:none}
@@ -235,7 +227,7 @@ textarea:focus-visible{outline:0}
 .hero #needs{color:var(--dim);font-size:.88rem;margin-top:16px}
 #front .start{display:inline-block;margin-top:32px;background:var(--lamp);color:var(--bg);border-radius:11px;padding:12px 22px;font-weight:700;text-decoration:none}
 #frontArt{--x:85%;--y:0%;font:clamp(9px,min(1.9vh,1.55vw),17px)/1.1 var(--mono);white-space:pre;color:transparent;-webkit-background-clip:text;background-clip:text;
-  background-image:radial-gradient(circle 22em at var(--x) var(--y),var(--lamp),color-mix(in srgb,var(--lamp) 28%,var(--bg)))}   /* the pointer is the lamp */
+  background-image:radial-gradient(circle 22em at var(--x) var(--y),var(--lamp),color-mix(in srgb,var(--lamp) 28%,var(--bg)))}
 #front>*{flex-shrink:0}
 .hero{min-height:74vh}
 .scores{width:100%;max-width:1120px;margin:0 auto;padding:24px 0 88px}
@@ -264,7 +256,6 @@ textarea:focus-visible{outline:0}
 #ctx small{color:var(--dim);font-size:.85rem}
 #ctx pre{flex:1;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;font:.85rem/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
 
-/* ---------- settings ---------- */
 dialog{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:0;width:min(820px,94vw);height:min(600px,88vh);margin:auto;overflow:hidden;box-shadow:0 20px 60px #0007}
 dialog::backdrop{background:#0009}
 dialog form{display:flex;height:100%}
@@ -489,16 +480,16 @@ fieldset{border:0;padding:0;min-width:0}
 
 <script>
 const $=id=>document.getElementById(id);
-const WEB=!!document.querySelector("meta[name=moth-web]");   // the GitHub version: moth runs in the browser, without chat.py
-const DESKTOP=/plm-desktop/.test(navigator.userAgent);   // the mac app
+const WEB=!!document.querySelector("meta[name=moth-web]");
+const DESKTOP=/plm-desktop/.test(navigator.userAgent);
 document.documentElement.classList.toggle("desktop",DESKTOP);
 const disk={
   get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},
-  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}   // shortcut: a full browser storage just stops saving; trim old chats if that ever happens
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}
 };
 const ME=disk.get("plm.me",null),ACCOUNTS=disk.get("plm.accounts",{});
 const account=ME&&Object.hasOwn(ACCOUNTS,ME)?ACCOUNTS[ME]:null;
-const store={get:(k,d)=>account?disk.get(ME+"|"+k,d):d,set:(k,v)=>{if(account)disk.set(ME+"|"+k,v)}};   // every account has its own chats and settings
+const store={get:(k,d)=>account?disk.get(ME+"|"+k,d):d,set:(k,v)=>{if(account)disk.set(ME+"|"+k,v)}};
 const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
 const ART=String.raw`
 :+:                         :     
@@ -520,8 +511,8 @@ const ART=String.raw`
    -@@#-                     :=#+ 
    ##-                          ::
   :-                              `.slice(1);
-const pick=(list,n=1)=>[...list].sort(()=>Math.random()-.5).slice(0,n);   // shuffled well enough for a few greetings
-function hello(name){   // a different one every new chat
+const pick=(list,n=1)=>[...list].sort(()=>Math.random()-.5).slice(0,n);
+function hello(name){
   const h=new Date().getHours(),you=name?", "+name:"";
   const now=h<5?[`Still up${you}?`,"The lamp is on and so am I","Moths love this hour"]:h<12?[`Good morning${you}`,"Morning. What's first?","Up before the moths"]
     :h<18?[`Good afternoon${you}`,"What are we making today?",`Back to it${you}`]:[`Good evening${you}`,"The lamp is on. Come in","Best hour for a moth"];
@@ -534,24 +525,23 @@ let greeting="",ideasNow=[];
 const freshHome=()=>{greeting=hello(settings.name==="user"?"":settings.name);ideasNow=[...pick(IDEAS,3),pick(["What is in this picture?","What is said in this recording?"])[0]]};
 const THEMES=[["system","auto"],["night","night"],["day","day"],["paper","paper"],["lamp","lamp"],["terminal","terminal"],["forest","forest"],
   ["ocean","ocean"],["midnight","midnight"],["ember","ember"],["rose","rose"],["mono","mono"]];
-const LEVELS=[[1,"Low"],[2,"Medium"],[4,"High"],[8,"XHigh"],[16,"Max"]];   // thinking level -> how many answers moth writes
+const LEVELS=[[1,"Low"],[2,"Medium"],[4,"High"],[8,"XHigh"],[16,"Max"]];
 
 let settings=Object.assign({theme:"system",name:"user",keepOpen:false,style:"ascii",size:"normal",glow:true,drawing:true,enterSends:true,model:"3.2"},
   store.get("moth.settings",{}));
 for(const k of["plugins","mcp"])if(!Array.isArray(settings[k]))settings[k]=[];
-if(!Array.isArray(settings.off))settings.off=[];   // tools that are turned off
+if(!Array.isArray(settings.off))settings.off=[];
 const on=t=>!settings.off.includes(t);
 if(account&&settings.name==="user"&&account.name)settings.name=account.name;
-if(settings.look!==3)Object.assign(settings,{look:3,style:"ascii",glow:true,drawing:true});   // the ascii look, once: anything changed in settings after this stays
-if(WEB)settings.model="3.2";   // the only moth that runs in the browser
+if(settings.look!==3)Object.assign(settings,{look:3,style:"ascii",glow:true,drawing:true});
+if(WEB)settings.model="3.2";
 let chats=store.get("moth.chats",[]);
 let current=store.get("moth.current",null);
-let busy=null;   // the AbortController of the answer being written
+let busy=null;
 const calm=matchMedia("(prefers-reduced-motion: reduce)");
 const log=$("log"),app=$("app"),root=document.documentElement;
 const saveSettings=()=>store.set("moth.settings",settings);
 
-// ---------- look & settings ----------
 function applyLook(){
   if(settings.theme==="system")root.removeAttribute("data-theme");else root.dataset.theme=settings.theme;
   root.dataset.style=settings.style==="modern"?"modern":"ascii";root.dataset.font=settings.style;root.dataset.size=settings.size;
@@ -562,7 +552,7 @@ $("themes").innerHTML=THEMES.map(([id,name])=>
   `<label><input class="sr" type="radio" name="theme" value="${id}"><span class="swatch" ${id==="system"?"":`data-theme="${id}"`}><i></i><b><u></u></b></span>${name}</label>`).join("");
 const radios=(name,key)=>document.querySelectorAll(`[name=${name}]`).forEach(r=>{
   r.checked=r.value===settings[key];
-  r.onchange=()=>{settings[key]=r.value;saveSettings();applyLook();document.fonts.ready.then(measure)};   // the glow is drawn in letters, so it needs their new width
+  r.onchange=()=>{settings[key]=r.value;saveSettings();applyLook();document.fonts.ready.then(measure)};
 });
 const toggle=(id,key,after)=>{$(id).checked=settings[key];$(id).onchange=()=>{settings[key]=$(id).checked;saveSettings();applyLook();after&&after()}};
 $("gear").onclick=()=>{
@@ -579,7 +569,7 @@ tabs.forEach((t,i)=>{
 });
 const TOOLS=[["calc","Calculator","Exact answers for sums like 12*7",1],["clock","Date and time","Knows the time and what day it is",1],["chance","Coin and dice","Flips coins and rolls dice",1],
   ["run","Run Python","The run button on Python code",1],["files","Pictures, sound and files","Read on this computer. The first picture downloads a 370 MB vision model, and the first recording an 80 MB speech model",0],["voice","Voice typing","",0],["names","Name chats","plm writes a title for each new chat",0]];
-$("toolList").append(...TOOLS.filter(t=>!t[3]||!WEB).map(([id,name,what])=>{   // the browser version doesn't have the ones chat.py runs
+$("toolList").append(...TOOLS.filter(t=>!t[3]||!WEB).map(([id,name,what])=>{
   const box=el("input",{type:"checkbox",checked:on(id)});
   box.onchange=()=>{settings.off=settings.off.filter(x=>x!==id);if(!box.checked)settings.off.push(id);saveSettings();applyTools();if(chatNow())render()};
   return el("label",{className:"item"},el("span",{},name,el("small",{id:id==="voice"?"micInfo":"",textContent:what})),box);
@@ -592,7 +582,6 @@ $("wipe").onclick=()=>{
 };
 applyLook();
 
-// ---------- thinking slider & model picker ----------
 const think=$("think"),modelBtn=$("modelBtn"),menu=$("modelMenu");
 think.value=store.get("moth.think",0);
 function showLevel(){$("level").textContent=think.disabled?"None":LEVELS[think.value][1];store.set("moth.think",+think.value)}
@@ -600,7 +589,7 @@ think.oninput=showLevel;
 function showModel(){
   modelBtn.textContent=`plm ${settings.model} ▾`;
   menu.querySelectorAll("[data-model]").forEach(b=>b.setAttribute("aria-checked",b.dataset.model===settings.model));
-  think.disabled=WEB||settings.model==="1.0";   // moth 1.0 can't think, and the browser version writes one answer at a time
+  think.disabled=WEB||settings.model==="1.0";
   showLevel();
 }
 function openMenu(open){menu.hidden=!open;modelBtn.setAttribute("aria-expanded",open);if(open)menu.querySelector("[aria-checked=true]").focus()}
@@ -610,7 +599,6 @@ document.addEventListener("click",e=>{if(!e.target.closest(".picker"))openMenu(f
 showModel();
 if(WEB){$("think").closest(".think-ctl").style.display="none";modelBtn.disabled=true;modelBtn.textContent="plm 3.2"}
 
-// ---------- chats ----------
 const chatNow=()=>chats.find(c=>c.id===current);
 function saveChats(){store.set("moth.chats",chats);store.set("moth.current",current)}
 function renderList(){
@@ -632,7 +620,6 @@ function renderList(){
 $("search").oninput=renderList;
 $("new").onclick=()=>{current=null;greeting="";saveChats();render();closeSide();q.focus()};
 
-// ---------- drawing answers ----------
 const CODE_START=/^\s*(def |class |import |from \S+ import |@\w|<!?[a-zA-Z]|function\b|const |let |var |#include|fn |[.#]?[\w-]+\s*\{)/;
 function guessLang(t){
   if(/^\s*</.test(t))return"html";
@@ -647,7 +634,7 @@ const ICONS={copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 
   bad:'<path d="M17 13V4h3a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-3l-4 8a2.5 2.5 0 0 1-2.5-2.5V15H5.2a2 2 0 0 1-2-2.3l1.2-7a2 2 0 0 1 2-1.7H17"/>',
   context:'<path d="M8 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h2M16 4h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-2M8.500 9h7M8.500 12h7M8.500 15h4"/>',
   teach:'<path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 3L8 18.8 4 20z"/><path d="M14 6.5l3.5 3.5"/>'};
-function setIcon(b,icon,label){   // the words stay as a tooltip and for screen readers
+function setIcon(b,icon,label){
   b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[icon]}</svg>`;b.title=label;b.setAttribute("aria-label",label);return b;
 }
 const iconBtn=(icon,label=icon)=>setIcon(el("button",{type:"button",className:"small-btn"}),icon,label);
@@ -656,19 +643,18 @@ function copyBtn(get){
   b.onclick=async()=>{try{await navigator.clipboard.writeText(get());setIcon(b,"done","copied")}catch{setIcon(b,"failed","couldn't copy")}setTimeout(()=>setIcon(b,"copy","copy"),1500)};
   return b;
 }
-// plm writes what a page says, and this makes it look good. Only for pages without their own style, and every page gets its own look, colour and drawing
 const PAGE_HINT="When asked for a web page, reply with one complete HTML file. Write real text, never placeholders. Don't write any CSS or links to files: the design is added for you. Use this order: <header> with <h1> and <p>, then <main> with six <section> parts, each with <h2> and <p> or <ul>, then <footer>. Make every section about something different and specific.";
 const wantsPage=t=>/\b(make|build|create|design|write|code)\b/i.test(t)&&/\b(web ?sites?|web ?pages?|landing page|home ?page|portfolio)\b/i.test(t)&&!/\bcss\b/i.test(t);
-function sorted(doc){   // plm forgets closing tags, so what it wrote is put back in order: a header, a section for each heading, and a footer
+function sorted(doc){
   const BLOCK="h1,h2,h3,h4,p,ul,ol,dl,table,form,nav,blockquote,pre,figure,img,button,a,input,textarea,select,label,video,audio,hr";
   const loose=n=>n.nodeType===3||n.nodeType===1&&!n.matches(BLOCK+",header,main,section,article,div,aside,footer,br,script,style")&&!n.querySelector(BLOCK);
-  for(const box of[doc.body,...doc.body.querySelectorAll("header,main,section,article,div,aside")]){   // words outside a paragraph get one
+  for(const box of[doc.body,...doc.body.querySelectorAll("header,main,section,article,div,aside")]){
     if(box.closest(BLOCK))continue;
     let p=null;
     for(const n of[...box.childNodes]){if(!loose(n)){p=null;continue}if(!p){if(!n.textContent.trim())continue;p=doc.createElement("p");n.before(p)}p.append(n)}
   }
   const feet=[...doc.querySelectorAll("footer")].filter(f=>!f.querySelector("h1,h2")),foot=feet.findLast(f=>f.textContent.trim())?.innerHTML||"";
-  feet.forEach(f=>f.remove());   // one can be stuck inside a list that was never closed
+  feet.forEach(f=>f.remove());
   const parts=[""],MEDIA="img,input,textarea,select,video,audio,hr";let titled=false;
   for(const b of doc.body.querySelectorAll(BLOCK)){
     if(b.parentElement.closest(BLOCK)||!b.textContent.trim()&&!b.matches(MEDIA)&&!b.querySelector(MEDIA))continue;
@@ -679,32 +665,31 @@ function sorted(doc){   // plm forgets closing tags, so what it wrote is put bac
   const h1=el("h1",{textContent:doc.title||"Untitled"}).outerHTML,[top,...rest]=parts;
   return`<header>${titled?top:h1+top}<i class="art"></i></header>${rest.length?`<main>${rest.map(x=>`<section>${x}</section>`).join("")}</main>`:""}${foot?`<footer>${foot}</footer>`:""}`;
 }
-// each look changes the layout, the letters and the shapes. .art is the drawing in the header
 const LOOKS=[
-`/* banner */ .art{display:block;position:absolute;inset:0 0 0 55%}header{position:relative;padding-right:48vw}@media(max-width:700px){header{padding-right:7vw}.art{display:none}}`,
-`/* split: the header stays on the left */ body{display:grid;grid-template:1fr auto/minmax(0,5fr) minmax(0,7fr);font-family:Futura,"Century Gothic",sans-serif}header{grid-row:1/3;position:sticky;top:0;height:100vh;padding:48px 4vw 0;overflow:hidden;display:flex;flex-direction:column}
+`.art{display:block;position:absolute;inset:0 0 0 55%}header{position:relative;padding-right:48vw}@media(max-width:700px){header{padding-right:7vw}.art{display:none}}`,
+`body{display:grid;grid-template:1fr auto/minmax(0,5fr) minmax(0,7fr);font-family:Futura,"Century Gothic",sans-serif}header{grid-row:1/3;position:sticky;top:0;height:100vh;padding:48px 4vw 0;overflow:hidden;display:flex;flex-direction:column}
 h1{font-size:clamp(2rem,4.6vw,3.6rem);font-weight:500}.art{display:block;flex:1;min-height:80px;margin:36px -4vw 0}main{display:block;padding:48px 5vw}section{padding:0 0 28px;margin-bottom:28px;border-bottom:2px solid var(--soft)}section:last-child{border:0}footer{background:none;color:inherit;padding:24px 5vw}
 @media(max-width:700px){body{display:flex}header{position:static;height:auto;padding:40px 7vw 0}.art{flex:none;height:150px;margin:28px -7vw 0}}`,
-`/* newspaper */ body{background:#fff;color:#1c1c1c;font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif}header{background:none;color:inherit;text-align:center;margin:0 7vw;padding:40px 0 28px;border-bottom:4px double currentColor}h1{max-width:none;font-size:clamp(2.4rem,9vw,5.6rem);font-weight:400}header p{margin:14px auto 0;font-style:italic}
+`body{background:#fff;color:#1c1c1c;font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif}header{background:none;color:inherit;text-align:center;margin:0 7vw;padding:40px 0 28px;border-bottom:4px double currentColor}h1{max-width:none;font-size:clamp(2.4rem,9vw,5.6rem);font-weight:400}header p{margin:14px auto 0;font-style:italic}
 main{display:block;flex:none;margin-bottom:auto;columns:2 260px;column-gap:36px;column-rule:1px solid #ccc;padding:32px 7vw}section{break-inside:avoid;margin-bottom:28px}h2{font-weight:600;color:var(--main)}header button{background:#1c1c1c;color:#fff}button{border-radius:0}footer{background:none;color:inherit;border-top:1px solid;margin:0 7vw;padding:20px 0;text-align:center}`,
-`/* night: headings on the left, words on the right */ body{background:var(--deep);color:var(--pale);font-family:Optima,Candara,"Segoe UI",sans-serif}header{background:none;padding-bottom:24px}h1{font-weight:400;font-size:clamp(2.6rem,9vw,6rem);max-width:12ch;color:var(--light)}.art{display:block;height:180px;margin:40px -7vw 0}
+`body{background:var(--deep);color:var(--pale);font-family:Optima,Candara,"Segoe UI",sans-serif}header{background:none;padding-bottom:24px}h1{font-weight:400;font-size:clamp(2.6rem,9vw,6rem);max-width:12ch;color:var(--light)}.art{display:block;height:180px;margin:40px -7vw 0}
 main{display:block;padding-top:24px}section{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:0 40px;padding:26px 0;border-top:1px solid #ffffff2e}section>*{grid-column:2}h2{grid-column:1;grid-row:1/9;font-weight:400;color:var(--light)}a{color:var(--light)}button,header button{background:var(--light);color:var(--deep);justify-self:start}footer{background:#0003}
 @media(max-width:600px){section{display:block}}`,
-`/* cards */ body{background:var(--soft);font-family:ui-rounded,"SF Pro Rounded",Nunito,"Segoe UI",sans-serif;padding:16px;gap:16px}header{border-radius:28px;position:relative;overflow:hidden;padding:64px 44% 64px 5vw}h1{font-weight:800}.art{display:block;position:absolute;inset:0 0 0 60%}
+`body{background:var(--soft);font-family:ui-rounded,"SF Pro Rounded",Nunito,"Segoe UI",sans-serif;padding:16px;gap:16px}header{border-radius:28px;position:relative;overflow:hidden;padding:64px 44% 64px 5vw}h1{font-weight:800}.art{display:block;position:absolute;inset:0 0 0 60%}
 main{padding:0;gap:16px;flex:none}section{background:#fff;border-radius:24px;padding:28px}section:nth-child(3n+2){background:var(--main);color:#fff}section:nth-child(3n+2) :is(a,button){color:#fff}section:nth-child(3n+2) button{background:var(--deep)}button{border-radius:99px}footer{border-radius:24px;padding:24px 5vw}
 @media(max-width:600px){header{padding:36px 7vw 156px}.art{inset:auto 0 0;height:120px}}`,
-`/* poster */ body{background:var(--bright);color:#111;font-family:"Avenir Next Condensed","Arial Narrow","Roboto Condensed",sans-serif;font-size:19px}header{background:none;color:inherit;padding-bottom:0}h1{max-width:none;font-size:clamp(3.2rem,15vw,10rem);line-height:.86;font-weight:800;text-transform:uppercase;overflow-wrap:anywhere}header p{font-size:1.5rem;font-weight:500;line-height:1.3}
+`body{background:var(--bright);color:#111;font-family:"Avenir Next Condensed","Arial Narrow","Roboto Condensed",sans-serif;font-size:19px}header{background:none;color:inherit;padding-bottom:0}h1{max-width:none;font-size:clamp(3.2rem,15vw,10rem);line-height:.86;font-weight:800;text-transform:uppercase;overflow-wrap:anywhere}header p{font-size:1.5rem;font-weight:500;line-height:1.3}
 main{gap:0;padding-top:44px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}section{border-top:6px solid #111;padding:16px 24px 24px 0}h2{text-transform:uppercase;font-size:2rem;font-weight:800}a{color:inherit}button,header button{background:#111;color:var(--bright);border-radius:0;text-transform:uppercase}footer{background:#111;color:var(--bright)}`,
-`/* storybook */ body{background:#fff;font-family:"Trebuchet MS","Gill Sans",sans-serif}header{background:var(--soft);color:var(--deep);text-align:center;padding-bottom:0}h1{margin:auto;font-family:"Cooper Black",Rockwell,"Rockwell Nova",serif;color:var(--main);letter-spacing:-.01em}header p{margin-inline:auto}header button{background:var(--main);color:#fff}.art{display:block;height:170px;margin:28px -7vw 0}
+`body{background:#fff;font-family:"Trebuchet MS","Gill Sans",sans-serif}header{background:var(--soft);color:var(--deep);text-align:center;padding-bottom:0}h1{margin:auto;font-family:"Cooper Black",Rockwell,"Rockwell Nova",serif;color:var(--main);letter-spacing:-.01em}header p{margin-inline:auto}header button{background:var(--main);color:#fff}.art{display:block;height:170px;margin:28px -7vw 0}
 main{display:block;max-width:900px;width:100%;margin:auto}section{width:min(100%,460px);margin:0 0 36px;padding:22px 26px;border:3px solid var(--main);border-radius:30px 30px 30px 4px}section:nth-child(even){margin-left:auto;border-radius:30px 30px 4px 30px;background:var(--pale)}button{border-radius:14px}footer{text-align:center;background:var(--main);color:#fff}`,
-`/* plain list */ body{background:#fff;color:#111;font:16px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif}header{background:none;color:inherit;padding:28px 5vw 80px}h1{max-width:18ch;font-size:clamp(2rem,5.4vw,3.6rem);font-weight:500;color:var(--main)}header p{font-size:1rem;color:#555}header button{background:var(--main);color:#fff}
+`body{background:#fff;color:#111;font:16px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif}header{background:none;color:inherit;padding:28px 5vw 80px}h1{max-width:18ch;font-size:clamp(2rem,5.4vw,3.6rem);font-weight:500;color:var(--main)}header p{font-size:1rem;color:#555}header button{background:var(--main);color:#fff}
 main{display:block;padding:0 5vw 48px}section{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0 16px;padding:14px 0;border-top:1px solid #111}h2{grid-column:1/6;grid-row:1/9;font-size:1rem;font-weight:600;letter-spacing:0}section>:not(h2){grid-column:6/-1}button{border-radius:0;justify-self:start}footer{background:none;color:#555;padding:20px 5vw}
 @media(max-width:600px){section{display:block}}`,
-`/* arch */ body{font-family:"Hoefler Text",Baskerville,Garamond,Georgia,serif;font-size:18px;text-align:center}header{background:none;color:inherit;display:flex;flex-direction:column;align-items:center;padding-bottom:12px}h1{font-family:Didot,"Bodoni MT","Playfair Display",serif;font-weight:400;color:var(--main)}.art{display:block;order:-1;width:min(300px,64vw);height:270px;border-radius:999px 999px 0 0;margin-bottom:32px}
+`body{font-family:"Hoefler Text",Baskerville,Garamond,Georgia,serif;font-size:18px;text-align:center}header{background:none;color:inherit;display:flex;flex-direction:column;align-items:center;padding-bottom:12px}h1{font-family:Didot,"Bodoni MT","Playfair Display",serif;font-weight:400;color:var(--main)}.art{display:block;order:-1;width:min(300px,64vw);height:270px;border-radius:999px 999px 0 0;margin-bottom:32px}
 header button{background:var(--main);color:#fff}main{gap:44px}section p,section ul{margin-inline:auto}section ul{list-style:none;padding:0}h2{font-weight:400;font-size:1.7rem;color:var(--main)}button{border-radius:99px}footer{background:var(--soft);color:inherit}`,
-`/* blueprint */ body{background:var(--main) linear-gradient(#ffffff1c 1px,#0000 1px) 0 0/28px 28px;background-image:linear-gradient(#ffffff1c 1px,#0000 1px),linear-gradient(90deg,#ffffff1c 1px,#0000 1px);color:#fff;font:15px/1.65 ui-monospace,Menlo,Consolas,monospace}header{background:none}h1{font-weight:600;font-size:clamp(1.8rem,5.4vw,3.2rem);max-width:20ch}header p{font-size:1rem}
+`body{background:var(--main) linear-gradient(#ffffff1c 1px,#0000 1px) 0 0/28px 28px;background-image:linear-gradient(#ffffff1c 1px,#0000 1px),linear-gradient(90deg,#ffffff1c 1px,#0000 1px);color:#fff;font:15px/1.65 ui-monospace,Menlo,Consolas,monospace}header{background:none}h1{font-weight:600;font-size:clamp(1.8rem,5.4vw,3.2rem);max-width:20ch}header p{font-size:1rem}
 main{gap:28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}section{border:1.5px solid #fff;padding:20px;background:var(--main)}h2{margin:-20px -20px 16px;padding:10px 20px;border-bottom:1.5px solid #fff;font-size:1.05rem;letter-spacing:0}a{color:inherit}button,header button{background:#fff;color:var(--main);border-radius:0}footer{background:none;color:inherit;border-top:1.5px solid}`];
-function drawing(rnd,hue){   // simple shapes in the page's colours, as an address css can use
+function drawing(rnd,hue){
   const c=(l,s=.11,t=0)=>`oklch(${l}% ${s} ${(hue+t)%360})`,n=(a,b)=>a+rnd()*(b-a),bg=c(62),kind=rnd()*5|0;let x="";
   if(kind===0)for(let i=7;i;i--)x+=`<circle cx="${n(195,205)}" cy="400" r="${i*52}" fill="${c(i%2?78:52+i*3,.12,i%2?50:0)}"/>`;
   if(kind===1)for(let i=0;i<7;i++){const y=60+i*52;x+=`<path d="M0 ${y}q50 -${n(25,60)} 100 0t100 0t100 0t100 0V400H0z" fill="${c(80-i*8,.1,i*7)}"/>`}
@@ -713,15 +698,15 @@ function drawing(rnd,hue){   // simple shapes in the page's colours, as an addre
   if(kind===4)for(let i=0;i<9;i++)x+=`<rect x="${i*46-6}" y="${n(20,280)}" width="34" height="420" rx="17" fill="${c([84,46,74][i%3],.12,i%3?0:55)}"/>`;
   return`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" preserveAspectRatio="xMidYMax slice"><rect width="400" height="400" fill="${bg}"/>${x}</svg>`)}")`;
 }
-let pages=store.get("plm.pages",[]);   // [which page, its look, its colour]
+let pages=store.get("plm.pages",[]);
 function dressed(code){
   const doc=new DOMParser().parseFromString(code,"text/html");
-  for(const x of doc.querySelectorAll("link,img")){const at=x.getAttribute(x.tagName==="IMG"?"src":"href")||"";if(!/^(https?:|data:)/.test(at)||/\/\/([\w-]+\.)*(example\.|placeholder|via\.)/.test(at))x.remove()}   // addresses plm made up lead nowhere
+  for(const x of doc.querySelectorAll("link,img")){const at=x.getAttribute(x.tagName==="IMG"?"src":"href")||"";if(!/^(https?:|data:)/.test(at)||/\/\/([\w-]+\.)*(example\.|placeholder|via\.)/.test(at))x.remove()}
   if(doc.querySelector("style,[style],link[rel=stylesheet],script"))return code;
   let seed=2166136261;for(const c of code)seed=Math.imul(seed^c.codePointAt(0),16777619)>>>0;
   const id=seed;
   const rnd=()=>{seed=(seed+0x6D2B79F5)>>>0;let t=Math.imul(seed^seed>>>15,seed|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};
-  let page=pages.find(p=>p[0]===id);   // the same page keeps its look. a new one gets a look the last six didn't have, and another colour than the last
+  let page=pages.find(p=>p[0]===id);
   if(!page){
     const last=pages.slice(-6),free=LOOKS.map((_,i)=>i).filter(i=>!last.some(p=>p[1]===i));
     page=[id,free[rnd()*free.length|0],((last.at(-1)?.[2]??rnd()*360)+70+rnd()*220|0)%360];
@@ -756,7 +741,7 @@ ${look}
 function codeBox(code,lang){
   const tools=el("span",{className:"tools-row"},copyBtn(()=>code)),box=el("div",{className:"code"},el("header",{},el("span",{textContent:lang||"code"}),tools),el("pre",{},el("code",{textContent:code})));
   const out=el("div",{className:"out"});out.hidden=true;box.append(out);
-  if(!WEB&&on("run")&&(lang==="python"||lang==="py")){   // runs in moth's sandbox on your mac: risky code is refused
+  if(!WEB&&on("run")&&(lang==="python"||lang==="py")){
     const run=el("button",{type:"button",className:"small-btn",textContent:"run"});
     run.onclick=async()=>{
       out.hidden=false;out.className="out";out.textContent="running...";
@@ -767,7 +752,7 @@ function codeBox(code,lang){
     };
     tools.prepend(run);
   }
-  if(lang==="html"){   // shown in a sealed-off frame that can't touch this page
+  if(lang==="html"){
     const prev=el("button",{type:"button",className:"small-btn",textContent:"preview"});
     prev.onclick=()=>{
       if(!out.hidden){out.hidden=true;prev.textContent="preview";return}
@@ -780,12 +765,12 @@ function codeBox(code,lang){
   }
   return box;
 }
-function formatted(text){   // **bold** and `code`; built as elements, so nothing moth writes can run as html
+function formatted(text){
   const p=el("p");
   text.split(/(\*\*[^*\n]+\*\*|`[^`\n]+`)/).forEach((t,i)=>p.append(i%2?el(t[0]==="`"?"code":"strong",{textContent:t[0]==="`"?t.slice(1,-1):t.slice(2,-2)}):t));
   return p;
 }
-function fillAnswer(box,text){   // plain text as paragraphs; ``` fences or code-looking answers as code boxes
+function fillAnswer(box,text){
   box.innerHTML="";
   const parts=text.split(/```(\w*)\n?([\s\S]*?)(?:```|$)/);
   if(parts.length===1&&CODE_START.test(text)){box.append(codeBox(text.trim(),guessLang(text)));return}
@@ -803,9 +788,9 @@ function thinkingBox(){
     el:d,
     live(){d.classList.add("live")},
     status(t){label.textContent=t},
-    step(t){before.append(el("p",{textContent:t}))},       // thoughts before writing
-    stepAfter(t){after.append(el("p",{textContent:t}))},   // thoughts judging the answers
-    ideas(list,live){   // strings while writing, idea objects when done
+    step(t){before.append(el("p",{textContent:t}))},
+    stepAfter(t){after.append(el("p",{textContent:t}))},
+    ideas(list,live){
       ideas.innerHTML="";
       if(list.length<2)return;
       list.forEach((it,i)=>{
@@ -818,7 +803,7 @@ function thinkingBox(){
   };
 }
 function feedback(body){return fetch("/feedback",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})}
-function showContext(c){   // exactly what the model was given for that answer
+function showContext(c){
   const pct=c.tokens/c.limit*100;
   $("ctxInfo").textContent=`Everything plm read before answering: ${c.tokens.toLocaleString()} of ${c.limit.toLocaleString()} tokens (${pct<1?"under 1":Math.round(pct)}%). A token is a piece of a word.`;
   $("ctxBar").style.width=Math.min(100,pct)+"%";$("ctxText").textContent=c.text;$("ctx").showModal();
@@ -826,7 +811,7 @@ function showContext(c){   // exactly what the model was given for that answer
 function actions(m,question,last){
   const row=el("div",{className:"actions"},copyBtn(()=>m.text));
   if(last){const b=iconBtn("retry");b.classList.add("retry");b.onclick=()=>{if(!busy)ask(null)};row.append(b)}
-  if(!WEB&&question&&m.model!=="1.0"){   // lessons are saved by chat.py
+  if(!WEB&&question&&m.model!=="1.0"){
     for(const kind of["good","bad"]){
       const b=iconBtn(kind,kind+" answer");
       b.setAttribute("aria-pressed",m.rating===kind);
@@ -858,8 +843,7 @@ function actions(m,question,last){
   row.append(el("span",{textContent:"plm "+(m.model||"2.0")+(m.tps?` · ${m.tps.toFixed(0)} tokens/s`:"")}));
   return row;
 }
-// what plm reads: your message, with what was found in the pictures and files first
-const asked=m=>m.ask||m.text;   // a plugin's shortcut, written out
+const asked=m=>m.ask||m.text;
 const fullText=m=>(m.files||[]).filter(f=>f.note).map(f=>f.kind==="image"?`I'm showing you a picture. This is what is in it: ${f.note}`:f.kind==="audio"?`I'm playing you a recording called ${f.name}. ${f.note}`:`This is the file ${f.name}:\n${f.note}`)
   .join("\n\n").slice(0,7000)+(m.files?.length?"\n\n":"")+(asked(m)||(m.files?.[0]?.kind==="image"?"What is in the picture?":m.files?.[0]?.kind==="audio"?"What is said in the recording?":"What is this file about?"));
 function fileChip(f,remove){
@@ -881,7 +865,7 @@ function drawMoth(m,question,last){
   turn.append(...(m.tools||[]).map(usedTool),box,actions(m,question,last));
   log.append(turn);
 }
-function reveal(line,text){   // the greeting settles out of ascii, like the moth drawing
+function reveal(line,text){
   if(calm.matches)return;
   line.setAttribute("aria-label",text);let n=0;
   const step=()=>{n+=1.5;line.textContent=[...text].map((c,i)=>i<n||c===" "?c:".:-=+*#%@"[Math.random()*9|0]).join("");if(n<text.length&&line.isConnected)setTimeout(step,28);else line.textContent=text};
@@ -909,20 +893,19 @@ function render(){
 const nearBottom=()=>log.scrollHeight-log.scrollTop-log.clientHeight<140;
 const toBottom=()=>{log.scrollTop=log.scrollHeight};
 
-// ---------- ascii glow around the message box ----------
 const glow=$("glow"),wrap=$("wrap"),GLYPHS=" .·:-=+*#%@";
 let energy=0,glowTimer=0,cellW=7.2;
 function measure(){const probe=el("span",{textContent:"M".repeat(20)});probe.style.cssText="font:12px var(--mono);position:absolute;visibility:hidden";document.body.append(probe);cellW=probe.getBoundingClientRect().width/20||7.2;probe.remove()}
-measure();document.fonts.ready.then(measure);   // again once the font has arrived, which has its own width
+measure();document.fonts.ready.then(measure);
 function drawGlow(){
   const cols=Math.ceil(glow.clientWidth/cellW),rows=Math.ceil(glow.clientHeight/12);
-  const mx=Math.round(34/cellW),my=2;   // how many cells of glow sit outside the box on each side
+  const mx=Math.round(34/cellW),my=2;
   let out="";
   for(let r=0;r<rows;r++){
     for(let c=0;c<cols;c++){
       const dx=Math.min(c,cols-1-c),dy=Math.min(r,rows-1-r);
-      if(dx>=mx&&dy>=my){out+=" ";continue}   // under the box: hidden anyway
-      const near=dy>=my?dx/mx:dx>=mx?dy/my:Math.min(dx/mx,dy/my);   // 0 at the outer edge, 1 next to the box
+      if(dx>=mx&&dy>=my){out+=" ";continue}
+      const near=dy>=my?dx/mx:dx>=mx?dy/my:Math.min(dx/mx,dy/my);
       const p=Math.pow(near,2)*(0.3+0.7*energy)*Math.random();
       out+=GLYPHS[Math.min(GLYPHS.length-1,Math.floor(p*GLYPHS.length*1.3))];
     }
@@ -944,7 +927,6 @@ function wakeGlow(boost){
   if(!glowTimer)glowLoop();
 }
 
-// ---------- the 5-hour limit: counts your real messages, but never stops you ----------
 const LIMIT=500,HOURS5=5*3600e3;
 function usage(add=0){
   let u=store.get("plm.usage",null);
@@ -957,10 +939,9 @@ function usage(add=0){
 }
 usage();setInterval(usage,60e3);
 
-// ---------- plugins: {name, description, instructions, commands: {word: "text with {input}"}, mcpServers: {name: {url}}} ----------
 const EXAMPLE={name:"Study buddy",description:"Explains things simply",instructions:"Explain things in simple words, with one short example.",
   commands:{explain:"Explain this to a beginner in a few short sentences: {input}",quiz:"Write three short quiz questions about {input}, then the answers."}};
-function readPlugin(d){   // only the parts plm knows, as plain text
+function readPlugin(d){
   if(!d||typeof d!=="object"||typeof d.name!=="string"||!d.name.trim())throw new Error("A plugin needs a name.");
   const text=(v,n)=>typeof v==="string"?v.trim().slice(0,n):"",commands={},mcp=[];
   for(const[k,v]of Object.entries(d.commands||{}))if(/^[\w-]{1,30}$/.test(k)&&typeof v==="string")commands[k.toLowerCase()]=v.slice(0,2000);
@@ -977,7 +958,7 @@ function addPlugin(d){
   $("pluginMsg").textContent=`Added ${plugin.name}.`+(mcp.length?` It also connects plm to ${mcp.map(m=>m.url).join(", ")}.`:"");
 }
 const commands=()=>Object.assign(Object.create(null),...settings.plugins.filter(p=>p.on).map(p=>p.commands));
-function expand(text){   // "/quiz planets" -> what the plugin says
+function expand(text){
   const m=/^\/([\w-]+)\s*([\s\S]*)$/.exec(text),c=m&&commands()[m[1].toLowerCase()];
   return c?(c.includes("{input}")?c.replaceAll("{input}",()=>m[2]):c+" "+m[2]).trim():null;
 }
@@ -1002,8 +983,7 @@ $("pluginFile").onchange=async e=>{
   catch(err){$("pluginMsg").textContent=err instanceof SyntaxError?"That file isn't valid JSON, so plm can't read it.":err.message}
 };
 
-// ---------- mcp servers ----------
-const live=new Map();   // address -> its open connection
+const live=new Map();
 async function link(m,signal){
   const{connect,direct,viaMac}=await import("./mcp.js");
   if(!live.has(m.url))live.set(m.url,connect(m,WEB?direct:viaMac,signal).catch(e=>{live.delete(m.url);throw e}));
@@ -1020,7 +1000,7 @@ $("addMcp").onclick=async()=>{
   }catch(e){say(e instanceof TypeError?"That address isn't right.":e.message)}
   $("addMcp").disabled=false;
 };
-async function toolsFor(message,signal){   // the tools plm gets for this message. a server that's down doesn't stop the answer
+async function toolsFor(message,signal){
   const all=[];
   await Promise.all(settings.mcp.filter(m=>m.on).map(async server=>{
     try{const c=await link(server,signal);for(const tool of c.tools)all.push({tool,server})}catch{if(!signal.aborted)note(`Couldn't connect to ${server.name}, so plm is answering without it.`)}
@@ -1029,7 +1009,7 @@ async function toolsFor(message,signal){   // the tools plm gets for this messag
 }
 const showArgs=a=>Object.entries(a).map(([k,v])=>k+": "+(typeof v==="string"?v:JSON.stringify(v))).join("\n")||"nothing";
 const usedTool=t=>el("details",{className:"used"},el("summary",{textContent:`${t.ok?"Used":"Tried"} ${t.name} from ${t.server}`}),el("pre",{textContent:"Sent\n"+showArgs(t.args)}),el("pre",{textContent:"Got back\n"+t.text}));
-function mayUse(x,args,spot,signal){   // plm never uses a tool without a yes
+function mayUse(x,args,spot,signal){
   if(x.server.ok?.includes(x.tool.name))return true;
   return new Promise(done=>{
     const answer=yes=>{card.remove();signal.removeEventListener("abort",no);done(yes)},no=()=>answer(false),btn=(textContent,onclick,className="")=>el("button",{type:"button",className:"plain-btn "+className,textContent,onclick});
@@ -1050,9 +1030,8 @@ async function useTool(x,args,signal){
 }
 showPlugins();
 
-// ---------- talking ----------
 const q=$("q"),send=$("send");
-let pending=[];   // pictures and files waiting to be sent
+let pending=[];
 const canSend=()=>{send.disabled=!busy&&!q.value.trim()&&!pending.length};
 q.addEventListener("keydown",e=>{
   if(e.key==="Enter"&&(settings.enterSends?!e.shiftKey:(e.metaKey||e.ctrlKey))){e.preventDefault();if(!busy)$("f").requestSubmit()}
@@ -1064,19 +1043,18 @@ function setBusy(ctrl){busy=ctrl;send.innerHTML=`<svg viewBox="0 0 24 24" aria-h
 
 $("f").onsubmit=e=>{
   e.preventDefault();
-  if(busy){busy.abort();return}   // the send button is a stop button while moth writes
+  if(busy){busy.abort();return}
   const text=q.value.trim();if(!text&&!pending.length)return;
   const files=pending;pending=[];showPending();stopMic();
   q.value="";q.style.height="auto";wakeGlow(0.6);
   $("slash").hidden=true;ask(text,files);
 };
-function showSlash(){   // the shortcuts of your plugins, while you type one
+function showSlash(){
   const m=/^\/([\w-]*)$/.exec(q.value),list=m?Object.entries(commands()).filter(([k])=>k.startsWith(m[1].toLowerCase())):[];
   $("slash").hidden=!list.length;
   $("slash").replaceChildren(...list.map(([k,v])=>el("button",{type:"button",onclick:()=>{q.value=`/${k} `;$("slash").hidden=true;q.focus();canSend()}},"/"+k,el("span",{textContent:v}))));
 }
 q.addEventListener("input",showSlash);
-// who plm is: always the same answer, whichever model is picked. The older ones were trained under another name, or can't say.
 const HI="(?:(?:hi|hey|hello|yo|ok|so|well)[\\s,!.]*(?:there|plm|moth)?[\\s,!.]*)?";
 const WHO=new RegExp(`^${HI}(?:(?:who|what)(?: exactly)? (?:are|r) (?:you|u)|who(?:'?s| is) this|(?:what'?s|what is|whats) (?:your|ur) name|introduce yourself|tell me about yourself|do you have a name)[\\s?!.]*$`,"i");
 const MAKER=new RegExp(`^${HI}(?:who|what company|which company) (?:made|built|created|trained|developed) (?:you|u)[\\s?!.]*$`,"i");
@@ -1084,7 +1062,7 @@ function identity(text,model){
   if(WHO.test(text))return`i'm plm ${model}, by rigg plop labs.`;
   if(MAKER.test(text))return"i was made by rigg plop labs."+(model[0]==="3"?"":" i was trained from scratch.");
 }
-async function ask(text,files=[]){   // text=null: retry, writing a new answer to the last question
+async function ask(text,files=[]){
   let c=chatNow();
   if(text===null){
     if(!c||c.msgs.at(-1)?.who!=="moth")return;
@@ -1094,7 +1072,7 @@ async function ask(text,files=[]){   // text=null: retry, writing a new answer t
     const m={who:"you",text,files},full=expand(text);if(full)m.ask=full;
     c.msgs.push(m);
   }
-  const history=c.msgs.slice(0,-1).filter((m,i,a)=>!m.failed&&!a[i+1]?.failed).slice(-10).map(m=>[m.who,m.who==="you"?fullText(m):m.text]);   // error messages aren't part of the chat
+  const history=c.msgs.slice(0,-1).filter((m,i,a)=>!m.failed&&!a[i+1]?.failed).slice(-10).map(m=>[m.who,m.who==="you"?fullText(m):m.text]);
   c.at=Date.now();saveChats();render();usage(1);
   const ctrl=new AbortController();setBusy(ctrl);
 
@@ -1103,7 +1081,7 @@ async function ask(text,files=[]){   // text=null: retry, writing a new answer t
   const box=el("div",{className:"answer"});
   const turn=el("div",{className:"turn"},t.el,box);log.append(turn);toBottom();
   const moth={who:"moth",model,text:"",steps:[],split:0,ideas:[],secs:0};
-  let writing=false;   // true once moth starts writing its answers
+  let writing=false;
   const speed=el("div",{className:"actions"},el("span"));turn.append(speed);
   const handle=ev=>{
     const stick=nearBottom();
@@ -1117,23 +1095,23 @@ async function ask(text,files=[]){   // text=null: retry, writing a new answer t
     }else if(ev.type==="ideas"){
       writing=true;
       if(ev.ideas[0]?.startsWith("<|tool")){t.status("Choosing a tool");return}
-      if(n===1)fillAnswer(box,ev.ideas[0]);   // thinking off: watch the answer being written
+      if(n===1)fillAnswer(box,ev.ideas[0]);
       else t.ideas(ev.ideas,true);
     }else if(ev.type==="done"){
       writing=true;moth.text=ev.reply;moth.ideas=ev.ideas||[];
-      if(ev.reply.includes("<|tool_call_start|>"))return;   // not an answer yet
+      if(ev.reply.includes("<|tool_call_start|>"))return;
       t.ideas(moth.ideas,false);fillAnswer(box,ev.reply);
     }
     if(stick)toBottom();
   };
   const mine=c.msgs.at(-1);
   try{
-    for(const f of files)if(!f.note){   // a retry doesn't need to look again
+    for(const f of files)if(!f.note){
       const eyes=await import("./eyes.js"),status=t=>handle({type:"status",text:t});
       f.note=f.kind==="image"?await eyes.look(f.data,text,status):f.kind==="audio"?await eyes.listen(f.data,status):await eyes.readPdf(f.data);
       if(ctrl.signal.aborted)throw new Error("stopped");
     }
-    for(const f of files)delete f.data;   // the full picture is only kept until it's been looked at
+    for(const f of files)delete f.data;
     saveChats();
     const sent=fullText(mine);
     const me=!files.length&&!pluginNotes()&&identity(text.trim(),model);
@@ -1181,14 +1159,14 @@ async function ask(text,files=[]){   // text=null: retry, writing a new answer t
   moth.secs=(performance.now()-started)/1000;
   if(moth.steps.length)t.finish(moth.secs,moth.tool);else t.el.remove();
   speed.remove();
-  for(const m of c.msgs)delete m.ctx;   // only the newest is kept: each one repeats the whole chat
+  for(const m of c.msgs)delete m.ctx;
   c.msgs.push(moth);c.at=Date.now();saveChats();renderList();
-  turn.append(actions(moth,fullText(mine),true));   // with what was in the picture or file, so a lesson makes sense later
-  log.querySelectorAll(".retry").forEach(b=>{if(!turn.contains(b))b.remove()});   // only the newest answer can be retried
-  if(on("names")&&c.named===false&&(files.length||text.trim().split(/\s+/).length>2)&&!moth.failed&&!ctrl.signal.aborted)await nameChat(c,text||"What is in "+files[0].name+"?",moth.text);   // a "hi" says nothing about the chat, so it waits for a real message
+  turn.append(actions(moth,fullText(mine),true));
+  log.querySelectorAll(".retry").forEach(b=>{if(!turn.contains(b))b.remove()});
+  if(on("names")&&c.named===false&&(files.length||text.trim().split(/\s+/).length>2)&&!moth.failed&&!ctrl.signal.aborted)await nameChat(c,text||"What is in "+files[0].name+"?",moth.text);
   setBusy(null);q.focus();
 }
-async function nameChat(c,question,reply){   // the first words you typed stay as the name if this doesn't work out
+async function nameChat(c,question,reply){
   try{
     const title=WEB?await(await import("./brain.js")).title(question,reply)
       :(await(await fetch("/title",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question,reply})})).json()).title;
@@ -1196,13 +1174,12 @@ async function nameChat(c,question,reply){   // the first words you typed stay a
   }catch{}
 }
 
-// ---------- pictures & files ----------
 const SOUND_NAME=/\.(mp3|m4a|wav|aac|ogg|oga|opus|flac)$/i;
 const TEXT_FILE=/^text\/|json|xml|javascript|csv|yaml|x-sh/,TEXT_NAME=/\.(txt|md|csv|tsv|json|js|ts|jsx|tsx|py|html?|css|xml|ya?ml|toml|ini|log|sh|c|h|cpp|java|go|rs|rb|php|swift|lua|luau|sql)$/i;
 function showPending(){$("pending").replaceChildren(...pending.map(f=>fileChip(f,()=>{pending=pending.filter(x=>x!==f);showPending();q.focus()})));canSend()}
 let noteTimer=0;
 function note(t){$("fine").textContent=t;clearTimeout(noteTimer);noteTimer=setTimeout(applyLook,5000)}
-async function shrink(file,size){   // drawn again at a smaller size, which also turns every picture type into a plain jpeg
+async function shrink(file,size){
   const url=URL.createObjectURL(file),img=new Image();
   try{
     img.src=url;await img.decode();
@@ -1235,13 +1212,12 @@ addEventListener("dragover",e=>{if([...e.dataTransfer.types].includes("Files")){
 addEventListener("dragleave",e=>{if(!e.relatedTarget)document.body.classList.remove("dropping")});
 addEventListener("drop",e=>{document.body.classList.remove("dropping");if(e.dataTransfer.files.length){e.preventDefault();addFiles([...e.dataTransfer.files])}});
 
-// ---------- voice typing ----------
-const Speech=DESKTOP?null:window.SpeechRecognition||window.webkitSpeechRecognition,mic=$("mic");   // the mac app has no speech service, so it listens with its own small model
+const Speech=DESKTOP?null:window.SpeechRecognition||window.webkitSpeechRecognition,mic=$("mic");
 const canHear=!!Speech||DESKTOP;
 let hearing=null;
 $("micInfo").textContent=DESKTOP?"Turned into words on this Mac. The first time downloads an 80 MB speech model.":Speech?"Uses your browser's speech service, which may send the sound to its maker (Google or Apple)":"This browser doesn't support it. Try Chrome, Edge or Safari.";
 function stopMic(){if(hearing){hearing.onresult=null;hearing.stop();hearing=null}mic.setAttribute("aria-pressed",false)}
-async function record(){   // for the mac app: records until you click again, then writes it out
+async function record(){
   let stream;
   try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch{note("plm isn't allowed to use the microphone. You can change that in System Settings, under Privacy & Security.");return}
   const rec=hearing=new MediaRecorder(stream),parts=[];
@@ -1264,8 +1240,8 @@ mic.onclick=async()=>{
   const h=hearing=new Speech(),before=q.value&&!/\s$/.test(q.value)?q.value+" ":q.value;
   h.lang=navigator.language;h.continuous=h.interimResults=true;
   mic.setAttribute("aria-pressed",true);
-  try{if(await Speech.available?.({langs:[h.lang],processLocally:true})==="available")h.processLocally=true}catch{}   // stays on your computer where the browser can do that
-  if(hearing!==h)return;   // turned off again while checking
+  try{if(await Speech.available?.({langs:[h.lang],processLocally:true})==="available")h.processLocally=true}catch{}
+  if(hearing!==h)return;
   h.onresult=e=>{q.value=before+[...e.results].map(r=>r[0].transcript).join("").trimStart();q.dispatchEvent(new Event("input"))};
   h.onerror=e=>note(e.error==="not-allowed"||e.error==="service-not-allowed"?"plm isn't allowed to use the microphone. You can change that in your browser's settings.":e.error==="no-speech"?"plm didn't hear anything.":"Voice typing stopped: "+e.error+".");
   h.onend=()=>{if(hearing===h)stopMic();q.focus()};
@@ -1273,21 +1249,19 @@ mic.onclick=async()=>{
 };
 setBusy(null);applyTools();
 
-// ---------- small screens & keys ----------
 const side=$("side"),menuBtn=$("menuBtn");
 function closeSide(){side.classList.remove("shown");menuBtn.setAttribute("aria-expanded","false")}
 menuBtn.onclick=()=>{const s=side.classList.toggle("shown");menuBtn.setAttribute("aria-expanded",s)};
 document.addEventListener("keydown",e=>{
   if(e.key==="Escape"){closeSide();openMenu(false);$("slash").hidden=true}
-  if(e.altKey&&!e.metaKey&&!e.ctrlKey&&e.code==="KeyN"&&!$("settings").open){e.preventDefault();$("new").click()}   // browsers keep cmd+n for a new window
+  if(e.altKey&&!e.metaKey&&!e.ctrlKey&&e.code==="KeyN"&&!$("settings").open){e.preventDefault();$("new").click()}
 });
 $("newKey").textContent=/Mac|iPhone|iPad/.test(navigator.platform)?"⌥ N":"Alt N";
 
 render();
 
-// ---------- signing in: everything stays on this device ----------
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-async function scramble(password,salt){   // the password itself is never saved, only this
+async function scramble(password,salt){
   const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveBits"]);
   return b64(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt,iterations:600000},key,256));
 }
@@ -1296,11 +1270,11 @@ function enter(id,info){
     const first=!Object.keys(ACCOUNTS).length;
     ACCOUNTS[id]=info;
     if(!disk.set("plm.accounts",ACCOUNTS)){$("loginMsg").textContent="This browser isn't letting plm save anything.";return}
-    if(first)for(const k of["moth.chats","moth.settings","moth.think","moth.current"]){   // chats from before there were accounts go to the first one
+    if(first)for(const k of["moth.chats","moth.settings","moth.think","moth.current"]){
       const old=localStorage.getItem(k);if(old!==null&&localStorage.getItem(id+"|"+k)===null)try{localStorage.setItem(id+"|"+k,old);localStorage.removeItem(k)}catch{}
     }
   }
-  disk.set("plm.me",id);history.replaceState(null,"",location.pathname+location.search);location.reload();   // without #sign-in, so signing out leads back to the first page
+  disk.set("plm.me",id);history.replaceState(null,"",location.pathname+location.search);location.reload();
 }
 $("loginForm").onsubmit=async e=>{
   e.preventDefault();
@@ -1321,15 +1295,15 @@ if(account){
   };
 }else{
   document.body.classList.add("signed-out");$("loginArt").textContent=$("frontArt").textContent=ART;$("back").hidden=!WEB;
-  const show=()=>{const front=WEB&&location.hash!=="#sign-in";document.body.classList.toggle("front",front);if(!front)$("email").focus()};   // the website starts with its first page, the app with signing in
+  const show=()=>{const front=WEB&&location.hash!=="#sign-in";document.body.classList.toggle("front",front);if(!front)$("email").focus()};
   addEventListener("hashchange",show);show();
-  const TESTED=["3.2", "3.1", "3.0", "2.0"],SCORES={"Overall":[92,91,84,27],"Python":[93,92,92,37],"Web code":[93,92,94,11],"Facts":[78,79,60,1],"Chat":[98,100,100,85],"Math":[100,100,100,12],"Logic":[100,90,69,14],"Reading":[95,98,86,77],"Instructions":[87,85,85,5]};   // from eval.py's main test. plm 1.0 was never tested
+  const TESTED=["3.2", "3.1", "3.0", "2.0"],SCORES={"Overall":[93,91,84,27],"Python":[93,92,92,37],"Web code":[93,92,94,11],"Facts":[82,79,60,1],"Chat":[98,100,100,85],"Math":[100,100,100,12],"Logic":[99,90,69,14],"Reading":[98,98,86,77],"Instructions":[87,85,85,5]};
   $("bars").append(...TESTED.map(v=>el("li",{},el("span",{textContent:"plm "+v}),el("i"),el("span"))));
   const compare=skill=>[...$("bars").children].forEach((li,i)=>{const n=SCORES[skill][i];li.children[1].style.width=n+"%";li.children[2].textContent=n});
   $("skills").append(...Object.keys(SCORES).map((name,i)=>el("label",{},el("input",{className:"sr",type:"radio",name:"skill",checked:!i,onchange:()=>compare(name)}),name)));
   compare("Overall");
   $("front").onpointermove=e=>{const a=$("frontArt"),r=a.getBoundingClientRect();a.style.setProperty("--x",e.clientX-r.left+"px");a.style.setProperty("--y",e.clientY-r.top+"px")};
-  if(WEB)Promise.resolve(navigator.gpu?.requestAdapter()).catch(()=>null).then(gpu=>{   // said here, not after making an account
+  if(WEB)Promise.resolve(navigator.gpu?.requestAdapter()).catch(()=>null).then(gpu=>{
     if(!gpu)$("needs").textContent="This browser can't run plm, because it doesn't have WebGPU. Open this page in a recent Chrome, Edge or Safari on a computer."});
 }
 </script></html>

@@ -1,4 +1,3 @@
-"""Moth Mini: a smaller, faster Moth trained from scratch."""
 import math, os, urllib.request
 import torch
 import torch.nn as nn
@@ -32,7 +31,7 @@ class Block(nn.Module):
 class Moth(nn.Module):
     def __init__(self, dim=DIM, heads=HEADS, layers=LAYERS, block=BLOCK):
         super().__init__()
-        self.tok = nn.Embedding(256, dim)   # one token per byte
+        self.tok = nn.Embedding(256, dim)
         self.pos = nn.Embedding(block, dim)
         self.blocks = nn.Sequential(*[Block(dim, heads) for _ in range(layers)])
         self.ln = nn.LayerNorm(dim)
@@ -93,7 +92,7 @@ def main():
             print(f"step {step}  loss {loss.item():.2f}")
         if (step + 1) % 500 == 0:
             torch.save({"model": model.state_dict(), "opt": opt.state_dict(), "step": step + 1}, SAVE)
-            torch.save(model.state_dict(), f"mini_age_{step + 1}.pt")   # keep each "age"
+            torch.save(model.state_dict(), f"mini_age_{step + 1}.pt")
             print("\n--- Moth says ---\n" + talk(model) + "\n")
 
     print(talk(model))
