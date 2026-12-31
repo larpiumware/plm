@@ -11,11 +11,13 @@ The details behind the [README](README.md).
 | plm 3.0 | trajned a lot idk | 84.08% | 80.50% |
 | plm 3.1 | trained again, with code that was run and facts that were checked | 91.07% | 90.97% |
 | plm 3.2 | 3.1 with more practice, and its new name | 92.92% | 89.68% |
-| original LFM2.5-350M | for comparison, without the extra training | 91.59% | 91.41% |
+| plm 3.3 | a new, bigger base model, trained on checked lessons | 93.80% | 89.16% |
+| original LFM2.5-350M (under 3.0 to 3.2) | for comparison, without the extra training | 91.59% | 91.41% |
+| original Qwen3.5-0.8B (under 3.3) | for comparison, without the extra training | 91.77% | 88.28% |
 
-None of them clearly beats the original yet. The margin of error is about 4 points, so 3.1 and 3.2 are both about level with it.
+None of them clearly beats its original yet. The margin of error is about 4 points, so 3.1, 3.2 and 3.3 are all about level.
 Scores are from `eval.py`: every question is asked 8 times and each answer gets 0% to 100%.
-The fresh test has questions that were never used to choose or train a PLM. PLM is small and still gets things wrong.
+The fresh test has questions that were never used to train a PLM. For 3.3, two training strengths took both tests, and this is the second. PLM is small and still gets things wrong.
 
 ## Run it on a Mac
 

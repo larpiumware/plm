@@ -93,7 +93,7 @@ def samples(brain, prompts, tries, temp):
     return [texts[i:i + tries] for i in range(0, len(texts), tries)]
 
 
-def think3(brain, history, text, drafts=1, tools=None, after=(), system=""):
+def think3(brain, history, text, drafts=1, tools=None, after=(), system="", length=512):
     yield {"type": "step", "text": opening(text)}
     yield {"type": "step", "text": f"I'll write {drafts} different answers at the same time, then compare them and keep the best one."
            if drafts > 1 else "I'll write one answer, then check it."}
@@ -102,7 +102,7 @@ def think3(brain, history, text, drafts=1, tools=None, after=(), system=""):
     yield {"type": "context", "text": brain[1].decode(ids), "tokens": len(ids), "limit": CONTEXT}
     started, tps = 0, 0
     temps = [0.1 + 0.6 * i / max(drafts - 1, 1) for i in range(drafts)]
-    for kind, rows in generate(brain, [chat] * drafts, temps, tools=tools):
+    for kind, rows in generate(brain, [chat] * drafts, temps, length, tools=tools):
         if kind == "writing":
             n = sum(map(len, rows))
             if started:

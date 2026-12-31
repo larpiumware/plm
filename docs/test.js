@@ -72,6 +72,12 @@ export function callable(kind,code){
   return names.at(-1)||"";
 }
 export function example(kind,name,text){
-  const lines=text.replace(/```\w*/g,"").split("\n").map(l=>l.trim()),start=kind==="python"?"print(":"console.log(";
-  return lines.find(l=>l.startsWith(start)&&l.includes(name+"(")&&l.endsWith(l.at(-1)===";"?";":")")&&l.length<300)||"";
+  const start=kind==="python"?"print(":"console.log(";
+  for(let l of text.replace(/```\w*/g,"").split("\n")){
+    l=l.trim().replace(/;$/,"");
+    if(l.length>300||l.includes("...")||!l.endsWith(")"))continue;
+    if(l.startsWith(name+"("))return start+l+")";
+    if(l.startsWith(start)&&l.includes(name+"("))return l;
+  }
+  return"";
 }

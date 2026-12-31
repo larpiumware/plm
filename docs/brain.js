@@ -20,7 +20,7 @@ async function load(status){
   return{tokenizer,model};
 }
 
-export async function think(history,text,on,signal,{tools=[],after=[],system=""}={}){
+export async function think(history,text,on,signal,{tools=[],after=[],system="",long=false}={}){
   const status=t=>on({type:"status",text:t});
   brain??=load(status).catch(e=>{brain=null;throw e});
   const{tokenizer,model}=await brain;
@@ -41,7 +41,7 @@ export async function think(history,text,on,signal,{tools=[],after=[],system=""}
    
     token_callback_function:()=>{last=performance.now();first||=last;count++},
     callback_function:t=>{reply=(reply+t).replace(/<\|(?:im_end|endoftext|startoftext|im_start)\|>/g,"");on({type:"ideas",ideas:[reply.trim()],tps:tps()})}});
-  await model.generate({...inputs,max_new_tokens:512,do_sample:true,temperature:0.1,top_k:50,repetition_penalty:1.05,streamer,stopping_criteria:stop});
+  await model.generate({...inputs,max_new_tokens:long?1024:512,do_sample:true,temperature:0.1,top_k:50,repetition_penalty:1.05,streamer,stopping_criteria:stop});
   if(!signal.aborted)on({type:"done",reply:reply.trim()||"hmm, i'm not sure.",ideas:[],tps:tps()});
 }
 

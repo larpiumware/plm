@@ -595,6 +595,7 @@ function copyBtn(get){
   return b;
 }
 const PAGE_HINT="When asked for a web page, reply with one complete HTML file. Write real text, never placeholders. Don't write any CSS or links to files: the design is added for you. Use this order: <header> with <h1> and <p>, then <main> with six <section> parts, each with <h2> and <p> or <ul>, then <footer>. Make every section about something different and specific.";
+const ownLook=/\b(colou?rs?|colou?red|dark|light|black|white|red|orange|yellow|green|blue|purple|pink|gray|grey|gold|neon|pastel|gradient|styled?|styling|theme|fonts?|background|animat\w*)\b/i;
 const wantsPage=t=>/\b(make|build|create|design|write|code)\b/i.test(t)&&/\b(web ?sites?|web ?pages?|landing page|home ?page|portfolio)\b/i.test(t)&&!/\bcss\b/i.test(t);
 function sorted(doc){
   const BLOCK="h1,h2,h3,h4,p,ul,ol,dl,table,form,nav,blockquote,pre,figure,img,button,a,input,textarea,select,label,video,audio,hr";
@@ -695,7 +696,7 @@ async function runCode(kind,code,signal){
   return{ok:r.output.startsWith("not run: ")&&!r.output.includes("broken python")?null:r.ok,output:r.output==="(ran fine, printed nothing)"?"":r.output};
 }
 function testNote(t){
-  const say=t.ok?t.fixed?"It broke at first, so plm fixed it. Now it runs":"Tested: it runs without errors":"Tested: it still has an error";
+  const say=t.ok?t.fixed?"It broke at first, so plm fixed it. Now it runs":t.example||t.output?"Tested: it runs without errors":"Checked: no errors when it loads":"Tested: it still has an error";
   const d=el("details",{className:"tested"+(t.ok?"":" bad")},el("summary",{textContent:say}));
   d.append(el("pre",{textContent:[t.example,t.output].filter(Boolean).join("\n")||"It printed nothing."}));
   if(t.ok)d.append(el("small",{textContent:"This shows that it runs, not that every answer is right."}));
@@ -1077,10 +1078,10 @@ async function ask(text,files=[]){
     saveChats();
     const sent=fullText(mine);
     const me=!files.length&&!pluginNotes()&&identity(text.trim(),model);
-    const system=model[0]==="3"?[pluginNotes(),wantsPage(sent)?PAGE_HINT:""].filter(Boolean).join("\n\n"):"",given=model[0]==="3"&&!me&&settings.mcp.some(m=>m.on)?await toolsFor(sent,ctrl.signal):[],tools=given.map(x=>x.spec);let after=[];
+    const page=model[0]==="3"&&wantsPage(sent),plain=page&&!ownLook.test(sent),near=plain&&model==="3.3",said=near?sent+"\n\n"+PAGE_HINT:sent,system=model[0]==="3"?[pluginNotes(),page&&!near&&model!=="3.3"?PAGE_HINT:""].filter(Boolean).join("\n\n"):"",given=model[0]==="3"&&!me&&settings.mcp.some(m=>m.on)?await toolsFor(sent,ctrl.signal):[],tools=given.map(x=>x.spec);let after=[];
     const write=async(tell=handle,drafts=n)=>{
-      if(WEB)return(await import("../brain.js")).think(history,sent,tell,ctrl.signal,{tools,after,system});
-      const r=await fetch("/say",{method:"POST",signal:ctrl.signal,headers:{"Content-Type":"application/json"},body:JSON.stringify({text:sent,drafts,history,model,off:settings.off,tools,after,system})});
+      if(WEB)return(await import("../brain.js")).think(history,said,tell,ctrl.signal,{tools,after,system,long:page});
+      const r=await fetch("/say",{method:"POST",signal:ctrl.signal,headers:{"Content-Type":"application/json"},body:JSON.stringify({text:said,drafts,history,model,off:settings.off,tools,after,system,long:page})});
       if(!r.ok||!r.body)throw new Error("down");
       const reader=r.body.getReader(),dec=new TextDecoder();let buf="";
       for(;;){
@@ -1099,7 +1100,7 @@ async function ask(text,files=[]){
         const name=T.callable(p.kind,p.code);
         if(r.ok&&!r.output&&name){
           if(!ex){
-            const tell=`Write one line of ${p.kind==="python"?"Python":"JavaScript"} that calls ${name} with a simple example and prints what it returns. Reply with only that line.`;let said="";
+            const tell=`Show one example of using ${name}. Reply with one short code block that has only this one line, with real values filled in:\n${p.kind==="python"?"print":"console.log"}(${name}(...))`;let said="";
             after=[...past,["moth",moth.text],["you",tell]];await write(ev=>{if(ev.type==="done")said=ev.reply},1);ex=T.example(p.kind,name,said);
           }
           if(ex&&!stop.aborted){const x=await runCode(p.kind,p.code+"\n"+ex,stop);if(x.ok!==null)r={...x,example:ex}}
@@ -1143,6 +1144,7 @@ async function ask(text,files=[]){
     }
     if(ctrl.signal.aborted)throw new Error("stopped");
     if(!moth.text)throw new Error("down");
+    if(plain){moth.text=moth.text.replace(/[ \t]*<style\b[\s\S]*?<\/style>\s*?\n?/gi,"").replace(/(<[a-z][^>]*?)\sstyle="[^"]*"/gi,"$1");fillAnswer(box,moth.text)}
     if(on("test")&&model[0]==="3"&&!me)await testOwn();
   }catch(e){
     if(!ctrl.signal.aborted&&e.name==="EncodingError")e=Object.assign(new Error("I couldn't open that recording. It may be damaged, or a kind of sound I can't play."),{plain:true});

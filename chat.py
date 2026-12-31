@@ -212,7 +212,7 @@ class Handler(BaseHTTPRequestHandler):
             off = {str(t) for t in data.get("off", [])}
             text = str(data["text"])[:8000]
             tools = [t for t in data.get("tools", []) if isinstance(t, dict)][:8]
-            extra = {"tools": tools or None, "system": str(data.get("system", ""))[:6000],
+            extra = {"length": 1024 if data.get("long") is True else 512, "tools": tools or None, "system": str(data.get("system", ""))[:6000],
                      "after": [[str(w), str(t)[:6000]] for w, t in data.get("after", [])[-20:]]}
             model = data.get("model") if data.get("model") in ("1.0", "3.0", "3.1", "3.2", "3.3") else "2.0"
         except Exception:

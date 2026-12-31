@@ -101,7 +101,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;pa
 </section>
 <section id="versions" aria-labelledby="versionsTitle">
   <h2 id="versionsTitle">Every version, side by side</h2>
-  <p class="lead" id="lead">plm 3.3 is the newest, and twice the size of 3.2.</p>
+  <p class="lead" id="lead">plm 3.3 is the newest, on a new and bigger brain. Overall it's about level with 3.2: better at web code, reading and logic, but behind on math.</p>
   <fieldset id="skills"><legend class="sr">Skill to compare</legend></fieldset>
   <table>
     <thead><tr><th scope="col">Version</th><th scope="col">Parameters</th><th scope="col">Size on a Mac</th><th scope="col">Score out of 100</th></tr></thead>
@@ -114,7 +114,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;pa
 <script>
 if(location.hash==="#sign-in")location.replace("chat/");
 const VERSIONS=[["plm 3.3","752 million","1.8 GB"],["plm 3.2","354 million","760 MB"],["plm 3.1","354 million","760 MB"],["plm 3.0","354 million","730 MB"],["plm 2.0","11 million","133 MB"],["plm 1.0","1.9 million","8 MB"]];
-const SCORES={"Overall":[94,93,91,84,27],"Python":[93,93,92,92,37],"Web code":[99,93,92,94,11],"Facts":[81,82,79,60,1],"Chat":[97,98,100,100,85],"Math":[100,100,100,100,12],"Logic":[100,99,90,69,14],"Reading":[100,98,98,86,77],"Instructions":[89,87,85,85,5]};
+const SCORES={"Overall":[94,93,91,84,27],"Python":[94,93,92,92,37],"Web code":[96,93,92,94,11],"Facts":[84,82,79,60,1],"Chat":[98,98,100,100,85],"Math":[94,100,100,100,12],"Logic":[100,99,90,69,14],"Reading":[100,98,98,86,77],"Instructions":[91,87,85,85,5]};
 const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
 const cells=VERSIONS.map(([name,count,size],i)=>{
   const bar=el("i"),number=el("span"),tested=i<SCORES.Overall.length;
