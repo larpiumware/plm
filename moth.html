@@ -216,7 +216,10 @@ textarea:focus-visible{outline:0}
 [hidden]{display:none!important}
 #login .back{color:var(--dim);font-size:.88rem;text-align:center}
 
-#modelMenu h4{font:500 .72rem var(--ui);color:var(--dim);padding:10px 10px 4px;border-top:1px solid var(--line);margin-top:6px}
+#modelMenu .more{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);border-radius:0 0 9px 9px;margin-top:6px;padding-top:11px}
+#modelMenu .more svg{width:14px;height:14px;fill:none;stroke:var(--dim);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+#modelMenu .more[aria-expanded=true] svg{transform:rotate(90deg)}
+#modelMenu button:disabled{opacity:.5;cursor:default;background:none}
 .plain-btn{border:1px solid var(--line);border-radius:9px;padding:7px 14px;white-space:nowrap}
 .plain-btn:hover{border-color:var(--dim)}
 #ctx form{flex-direction:column;padding:20px 24px;gap:12px}
@@ -333,13 +336,15 @@ fieldset{border:0;padding:0;min-width:0}
           <div class="picker">
             <button type="button" id="modelBtn" aria-haspopup="menu" aria-expanded="false"></button>
             <div id="modelMenu" role="menu" hidden>
-              <button type="button" role="menuitemradio" data-model="3.3"><b>plm 3.3</b><small>Newest and biggest, by Rigg Plop Labs</small></button>
+              <button type="button" role="menuitemradio" data-model="3.3"><b>plm 3.3</b><small>Newest and biggest</small></button>
               <button type="button" role="menuitemradio" data-model="3.2"><b>plm 3.2</b><small>Smaller and faster</small></button>
-              <button type="button" role="menuitemradio" data-model="3.1"><b>plm 3.1</b><small>Best with facts</small></button>
-              <button type="button" role="menuitemradio" data-model="3.0"><b>plm 3.0</b><small>The first of the 3 series</small></button>
-              <h4>Legacy models</h4>
-              <button type="button" role="menuitemradio" data-model="2.0"><b>plm 2.0</b><small>Trained from scratch, for fun</small></button>
-              <button type="button" role="menuitemradio" data-model="1.0"><b>plm 1.0</b><small>The first version: tiny, knows a few chats</small></button>
+              <button type="button" role="menuitemradio" data-model="3.1"><b>plm 3.1</b><small>The one before 3.2</small></button>
+              <button type="button" role="menuitem" class="more" id="moreBtn" aria-expanded="false" aria-controls="moreModels">More models<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+              <div id="moreModels" role="group" aria-label="More models" hidden>
+                <button type="button" role="menuitemradio" data-model="3.0"><b>plm 3.0</b><small>The first of the 3 series</small></button>
+                <button type="button" role="menuitemradio" data-model="2.0"><b>plm 2.0</b><small>Trained from scratch, for fun</small></button>
+                <button type="button" role="menuitemradio" data-model="1.0"><b>plm 1.0</b><small>Tiny, knows a few chats</small></button>
+              </div>
             </div>
           </div>
           <button id="send" aria-label="send" disabled></button>
@@ -485,7 +490,7 @@ if(!Array.isArray(settings.off))settings.off=[];
 const on=t=>!settings.off.includes(t);
 if(account&&settings.name==="user"&&account.name)settings.name=account.name;
 if(settings.look!==3)Object.assign(settings,{look:3,style:"ascii",glow:true,drawing:true});
-if(WEB||settings.newest!=="3.3")Object.assign(settings,{newest:"3.3",model:"3.3"});
+if(settings.newest!=="3.3"||WEB&&!["3.3","3.2","3.1"].includes(settings.model))Object.assign(settings,{newest:"3.3",model:"3.3"});
 let chats=store.get("moth.chats",[]);
 let current=store.get("moth.current",null);
 let busy=null;
@@ -543,12 +548,14 @@ function showModel(){
   think.disabled=WEB||settings.model==="1.0";
   showLevel();
 }
-function openMenu(open){menu.hidden=!open;modelBtn.setAttribute("aria-expanded",open);if(open)menu.querySelector("[aria-checked=true]").focus()}
+const showMore=open=>{$("moreModels").hidden=!open;$("moreBtn").setAttribute("aria-expanded",open)};
+$("moreBtn").onclick=e=>{e.stopPropagation();showMore($("moreModels").hidden)};
+function openMenu(open){menu.hidden=!open;if(open)showMore(!!$("moreModels").querySelector("[aria-checked=true]"));modelBtn.setAttribute("aria-expanded",open);if(open)menu.querySelector("[aria-checked=true]").focus()}
 modelBtn.onclick=()=>openMenu(menu.hidden);
 menu.onclick=e=>{const b=e.target.closest("[data-model]");if(!b)return;settings.model=b.dataset.model;saveSettings();showModel();openMenu(false);q.focus()};
 document.addEventListener("click",e=>{if(!e.target.closest(".picker"))openMenu(false)});
 showModel();
-if(WEB){$("navHome").hidden=false;$("think").closest(".think-ctl").style.display="none";modelBtn.disabled=true;modelBtn.textContent="plm 3.3"}
+if(WEB){$("navHome").hidden=false;$("think").closest(".think-ctl").style.display="none";for(const b of $("moreModels").children){b.disabled=true;b.lastElementChild.textContent="Only in the Mac app"}}
 
 const chatNow=()=>chats.find(c=>c.id===current);
 function saveChats(){store.set("moth.chats",chats);store.set("moth.current",current)}
@@ -1080,7 +1087,7 @@ async function ask(text,files=[]){
     const me=!files.length&&!pluginNotes()&&identity(text.trim(),model);
     const page=model[0]==="3"&&wantsPage(sent),plain=page&&!ownLook.test(sent),near=plain&&model==="3.3",said=near?sent+"\n\n"+PAGE_HINT:sent,system=model[0]==="3"?[pluginNotes(),page&&!near&&model!=="3.3"?PAGE_HINT:""].filter(Boolean).join("\n\n"):"",given=model[0]==="3"&&!me&&settings.mcp.some(m=>m.on)?await toolsFor(sent,ctrl.signal):[],tools=given.map(x=>x.spec);let after=[];
     const write=async(tell=handle,drafts=n)=>{
-      if(WEB)return(await import("./brain.js")).think(history,said,tell,ctrl.signal,{tools,after,system,long:page});
+      if(WEB)return(await import("./brain.js")).think(history,said,tell,ctrl.signal,{tools,after,system,long:page,version:model});
       const r=await fetch("/say",{method:"POST",signal:ctrl.signal,headers:{"Content-Type":"application/json"},body:JSON.stringify({text:said,drafts,history,model,off:settings.off,tools,after,system,long:page})});
       if(!r.ok||!r.body)throw new Error("down");
       const reader=r.body.getReader(),dec=new TextDecoder();let buf="";
@@ -1145,11 +1152,11 @@ async function ask(text,files=[]){
     if(ctrl.signal.aborted)throw new Error("stopped");
     if(!moth.text)throw new Error("down");
     if(plain){moth.text=moth.text.replace(/[ \t]*<style\b[\s\S]*?<\/style>\s*?\n?/gi,"").replace(/(<[a-z][^>]*?)\sstyle="[^"]*"/gi,"$1");fillAnswer(box,moth.text)}
-    if(on("test")&&model[0]==="3"&&!me)await testOwn();
+    if(on("test")&&model[0]==="3"&&!me&&moth.text.includes("```"))await testOwn().catch(()=>{});
   }catch(e){
     if(!ctrl.signal.aborted&&e.name==="EncodingError")e=Object.assign(new Error("I couldn't open that recording. It may be damaged, or a kind of sound I can't play."),{plain:true});
     if(ctrl.signal.aborted)moth.text=moth.text||(box.textContent.trim()+" (stopped)").trim();
-    else{moth.failed=true;moth.text=WEB||e.plain?e.message:"my brain isn't connected. is python3 chat.py running?";moth.steps=[];t.el.remove()}
+    else if(!moth.text){moth.failed=true;moth.text=WEB||e.plain?e.message:"my brain isn't connected. is python3 chat.py running?";moth.steps=[];t.el.remove()}
     fillAnswer(box,moth.text);
   }
   moth.secs=(performance.now()-started)/1000;

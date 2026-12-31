@@ -1,10 +1,30 @@
 import{AutoModelForCausalLM,AutoTokenizer,InterruptableStoppingCriteria,TextStreamer,env}from"https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.4.0";
-env.allowRemoteModels=false;env.allowLocalModels=true;
-env.useBrowserCache=false;
-env.localModelPath=new URL("./model/",import.meta.url).pathname;
+const MODELS={
+  "3.3":{id:"plm33",size:670,at:"model/{model}/"},
+  "3.2":{id:"moth3",size:300,at:"cf32428eeb1693cb99e45f64ed69deb6021dd31d/docs/model/{model}/"},
+  "3.1":{id:"plm31",size:300,at:"f11f7e81b5cf8cd81f97288fcfbdcdb3790e5b2e/{model}/"}
+};
+const HERE=new URL("./",import.meta.url).href,GITHUB="https://raw.githubusercontent.com/larpiumware/plm/";
+env.allowLocalModels=false;env.allowRemoteModels=true;
+env.fetch=async(url,options)=>{
+  const r=await fetch(url,options);
+  if(new Headers(options?.headers).get("range")!=="bytes=0-0")return r;
+  r.body?.cancel().catch(()=>{});
+  return new Response(null,{status:r.status,headers:r.headers});
+};
 
-let brain=null;
-async function load(status){
+let brain=null,awake="";
+async function wake(version,status){
+  if(awake!==version){
+    const old=brain;brain=null;awake=version;
+    if(old)await old.then(b=>b.model.dispose()).catch(()=>{});
+  }
+  brain??=load(version,status).catch(e=>{if(awake===version)brain=null;throw e});
+  return brain;
+}
+async function load(version,status){
+  const{id,size,at}=MODELS[version];
+  env.remoteHost=id==="plm33"?HERE:GITHUB;env.remotePathTemplate=at;env.useBrowserCache=id!=="plm33";
   if(!navigator.gpu||!await navigator.gpu.requestAdapter())
     throw new Error("i need WebGPU to think, and this browser doesn't have it. try a recent Chrome, Edge or Safari.");
   const sizes={};
@@ -12,18 +32,19 @@ async function load(status){
     if(p.status!=="progress"||!p.total)return;
     sizes[p.file]=[p.loaded,p.total];
     const mb=Object.values(sizes).reduce((a,[n])=>a+n,0)/1e6;
-    status(`Loading my brain: ${mb.toFixed(0)} of about 670 MB (only downloads once)`);
+    status(`Loading plm ${version}: ${mb.toFixed(0)} of about ${size} MB (only downloads once)`);
   };
-  status("Loading my brain");
-  const tokenizer=await AutoTokenizer.from_pretrained("plm33",{progress_callback});
-  const model=await AutoModelForCausalLM.from_pretrained("plm33",{dtype:"q4",device:"webgpu",progress_callback});
-  return{tokenizer,model};
+  status("Loading plm "+version);
+  try{
+    const tokenizer=await AutoTokenizer.from_pretrained(id,{progress_callback});
+    const model=await AutoModelForCausalLM.from_pretrained(id,{dtype:"q4",device:"webgpu",progress_callback});
+    return{tokenizer,model};
+  }catch(e){console.error(e);throw new Error(`I couldn't load plm ${version}. Check your connection and try again, or pick another model.`)}
 }
 
-export async function think(history,text,on,signal,{tools=[],after=[],system="",long=false}={}){
+export async function think(history,text,on,signal,{tools=[],after=[],system="",long=false,version="3.3"}={}){
   const status=t=>on({type:"status",text:t});
-  brain??=load(status).catch(e=>{brain=null;throw e});
-  const{tokenizer,model}=await brain;
+  const{tokenizer,model}=await wake(version,status);
   if(signal.aborted)return;
   status("Thinking");
   const turn=rows=>rows.map(([who,content])=>({role:who==="you"?"user":who==="tool"?"tool":"assistant",content})),messages=turn(history);

@@ -87,6 +87,8 @@ When you ask for a web page, plm writes the words and the app adds the design. T
 
 `docs/index.html` is the main page; edit it directly. The chat is at `docs/chat/`, and is made from `moth.html`, so edit that and then run `env/bin/python -c "import build_web; build_web.page()"`.
 
+The website can run 3.3, 3.2 and 3.1. 3.3 is in `docs/model/`. To keep the site under GitHub's 1 GB limit, 3.2 is read from an older commit and 3.1 from the `models` branch, so don't delete that branch or rewrite the history. The addresses are at the top of `docs/brain.js`.
+
 ## Change plm
 
 1. Edit PLM's personality in `voice.py`.
