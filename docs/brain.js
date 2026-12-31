@@ -12,11 +12,11 @@ async function load(status){
     if(p.status!=="progress"||!p.total)return;
     sizes[p.file]=[p.loaded,p.total];
     const mb=Object.values(sizes).reduce((a,[n])=>a+n,0)/1e6;
-    status(`Loading my brain: ${mb.toFixed(0)} of about 300 MB (only downloads once)`);
+    status(`Loading my brain: ${mb.toFixed(0)} of about 670 MB (only downloads once)`);
   };
   status("Loading my brain");
-  const tokenizer=await AutoTokenizer.from_pretrained("moth3",{progress_callback});
-  const model=await AutoModelForCausalLM.from_pretrained("moth3",{dtype:"q4",device:"webgpu",progress_callback});
+  const tokenizer=await AutoTokenizer.from_pretrained("plm33",{progress_callback});
+  const model=await AutoModelForCausalLM.from_pretrained("plm33",{dtype:"q4",device:"webgpu",progress_callback});
   return{tokenizer,model};
 }
 

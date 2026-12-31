@@ -1,4 +1,4 @@
-import ast, math, os, re, time
+import ast, json, math, os, re, time
 import mlx.core as mx
 from huggingface_hub import snapshot_download
 from mlx_lm import load
@@ -6,22 +6,26 @@ from mlx_lm.generate import BatchGenerator
 from mlx_lm.sample_utils import make_logits_processors, make_sampler
 from think import judge, opening
 
-BASE = "LiquidAI/LFM2.5-350M"
+BASE, QWEN = "LiquidAI/LFM2.5-350M", "Qwen/Qwen3.5-0.8B"
 CONTEXT = 32768
-ADAPTERS = {"3.0": "moth3_adapter", "3.1": "moth31_adapter", "3.2": "moth32_adapter"}
-ADAPTER = ADAPTERS["3.2"]
-WEIGHTS = f"{ADAPTER}/adapters.safetensors"
+ADAPTERS = {"3.0": "moth3_adapter", "3.1": "moth31_adapter", "3.2": "moth32_adapter", "3.3": "moth33_adapter"}
+ADAPTER = ADAPTERS["3.3"]
 
 
-def base_path():
+def base_path(base=BASE):
+    if os.path.isdir(base):
+        return base
     try:
-        return snapshot_download(BASE, local_files_only=True)
+        return snapshot_download(base, local_files_only=True)
     except Exception:
-        return snapshot_download(BASE)
+        return snapshot_download(base)
 
 
-def load3(adapter=ADAPTER):
-    return load(base_path(), adapter_path=adapter)
+def load3(adapter=ADAPTER, base=BASE):
+    if adapter:
+        with open(f"{adapter}/adapter_config.json") as f:
+            base = json.load(f)["model"]
+    return load(base_path(base), adapter_path=adapter)
 
 
 ROLES = {"you": "user", "tool": "tool"}
@@ -62,7 +66,7 @@ def generate(brain, chats, temps, length=512, every=8, tools=None):
     gen = BatchGenerator(model, stop_tokens=[[t] for t in tok.eos_token_ids],
                          logits_processors=make_logits_processors(repetition_penalty=1.05))
     try:
-        prompts = [tok.apply_chat_template(c, tools=tools, add_generation_prompt=True, return_dict=False) for c in chats]
+        prompts = [tok.apply_chat_template(c, tools=tools, add_generation_prompt=True, enable_thinking=False, return_dict=False) for c in chats]
         ids = gen.insert(prompts, [length] * len(chats), samplers=[make_sampler(temp=t, top_k=50) for t in temps])
         out, logp, ended = {i: [] for i in ids}, {i: [] for i in ids}, {i: False for i in ids}
         n = 0
@@ -94,7 +98,7 @@ def think3(brain, history, text, drafts=1, tools=None, after=(), system=""):
     yield {"type": "step", "text": f"I'll write {drafts} different answers at the same time, then compare them and keep the best one."
            if drafts > 1 else "I'll write one answer, then check it."}
     chat = messages(history, text, after, system)
-    ids = brain[1].apply_chat_template(chat, tools=tools, add_generation_prompt=True, return_dict=False)
+    ids = brain[1].apply_chat_template(chat, tools=tools, add_generation_prompt=True, enable_thinking=False, return_dict=False)
     yield {"type": "context", "text": brain[1].decode(ids), "tokens": len(ids), "limit": CONTEXT}
     started, tps = 0, 0
     temps = [0.1 + 0.6 * i / max(drafts - 1, 1) for i in range(drafts)]

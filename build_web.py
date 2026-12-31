@@ -4,10 +4,11 @@ import numpy as np
 import onnx
 from huggingface_hub import snapshot_download
 from mlx.utils import tree_flatten
-from moth3 import load3
+from moth3 import QWEN, base_path, load3
 
-ONNX, OUT = "LiquidAI/LFM2.5-350M-ONNX", "docs/model/moth3"
-NAMES = {"attn": "self_attn", "o_proj": "out_proj", "mlp": "feed_forward", "gate_proj": "w1", "down_proj": "w2", "up_proj": "w3"}
+ONNX, OUT = "onnx-community/Qwen3.5-0.8B-ONNX", "docs/model/plm33"
+REVISION = "8fe9dbe3fb39fe902e18df9be84b6a0ac77ae0f6"
+NAMES = {"attn": "self_attn", "gdn": "linear_attn"}
 PIECE = 45_000_000
 
 
@@ -29,20 +30,20 @@ def weights(brain):
         for name, m in list(layer.children().items()):
             if hasattr(m, "fuse"):
                 layer[name] = m.fuse()
-    return {k: np.array(v.astype(mx.float32)) for k, v in tree_flatten(brain[0].parameters())}
+    return dict(tree_flatten(brain[0].parameters()))
 
 
 def main_layers(model):
     for n in model.graph.node:
         if n.op_type == "MatMulNBits" and "layers." in n.name:
             part = n.name.split("/")[2:-1]
-            yield n, "model." + ".".join(NAMES.get(p, p) for p in part) + ".weight"
+            yield n, "language_model.model." + ".".join(NAMES.get(p, p) for p in part) + ".weight"
 
 
-def original():
-    src = snapshot_download(ONNX, allow_patterns=["onnx/model_q4.onnx*", "*.json", "*.jinja", "LICENSE"])
-    model = onnx.load(f"{src}/onnx/model_q4.onnx", load_external_data=False)
-    data = np.memmap(f"{src}/onnx/model_q4.onnx_data", mode="r")
+def original(name):
+    src = snapshot_download(ONNX, revision=REVISION, allow_patterns=["onnx/decoder_model_merged_q4.onnx*", "onnx/embed_tokens_q4.onnx*", "*.json", "*.jinja"])
+    model = onnx.load(f"{src}/onnx/{name}.onnx", load_external_data=False)
+    data = np.memmap(f"{src}/onnx/{name}.onnx_data", mode="r")
     for t in model.graph.initializer:
         at = {e.key: e.value for e in t.external_data}
         if at:
@@ -53,27 +54,38 @@ def original():
     return src, model
 
 
-def build(brain, out=OUT):
-    src, model = original()
-    ours, inits = weights(brain), {t.name: t for t in model.graph.initializer}
-    changed = 0
-    for node, name in main_layers(model):
-        for tensor, new in zip(node.input[1:4], quantize(ours[name])):
-            t = inits[tensor]
-            old = onnx.numpy_helper.to_array(t)
-            assert old.size == new.size and old.dtype == new.dtype, (tensor, old.shape, new.shape, old.dtype, new.dtype)
-            t.CopyFrom(onnx.numpy_helper.from_array(new.reshape(old.shape), tensor))
-        changed += 1
-    assert changed == 92, changed
+def halve(model, node, at, split):
+    inits, nodes = {t.name: t for t in model.graph.initializer}, []
+    parts = [[], []]
+    for name in [node.input[i] for i in at]:
+        for i, half in enumerate(np.split(onnx.numpy_helper.to_array(inits[name]), 2, axis=split)):
+            model.graph.initializer.append(onnx.numpy_helper.from_array(half.copy(), f"{name}_{i}"))
+            parts[i].append(f"{name}_{i}")
+        model.graph.initializer.remove(inits[name])
+    for i in range(2):
+        n = onnx.NodeProto()
+        n.CopyFrom(node)
+        n.name, n.output[0] = f"{node.name}_{i}", f"{node.output[0]}_{i}"
+        for j, name in zip(at, parts[i]):
+            n.input[j] = name
+        for a in n.attribute:
+            if a.name == "N":
+                a.i //= 2
+        nodes.append(n)
+    nodes.append(onnx.helper.make_node("Concat", [n.output[0] for n in nodes], [node.output[0]], name=node.name + "_join", axis=-1))
+    place = list(model.graph.node).index(node)
+    model.graph.node.remove(node)
+    for i, n in enumerate(nodes):
+        model.graph.node.insert(place + i, n)
 
-    shutil.rmtree(out, ignore_errors=True)
-    os.makedirs(out + "/onnx")
+
+def save(model, name, out):
     piece, pos, f = 0, 0, None
     for t in model.graph.initializer:
         data = onnx.numpy_helper.to_array(t).tobytes()
         if len(data) < 1024:
             continue
-        for_name = lambda i: "model_q4.onnx_data" + (f"_{i}" if i else "")
+        for_name = lambda i: f"{name}.onnx_data" + (f"_{i}" if i else "")
         if f is None or pos + len(data) > PIECE and pos:
             if f:
                 f.close()
@@ -84,25 +96,51 @@ def build(brain, out=OUT):
         t.ClearField("raw_data")
         pos += len(data)
     f.close()
-    with open(f"{out}/onnx/model_q4.onnx", "wb") as g:
+    with open(f"{out}/onnx/{name}.onnx", "wb") as g:
         g.write(model.SerializeToString())
-    for name in ("tokenizer.json", "tokenizer_config.json", "generation_config.json", "chat_template.jinja", "LICENSE"):
+    return piece + 1
+
+
+def build(brain, out=OUT):
+    src, model = original("decoder_model_merged_q4")
+    ours, inits = weights(brain), {t.name: t for t in model.graph.initializer}
+    changed = 0
+    for node, name in main_layers(model):
+        for tensor, new in zip(node.input[1:4], quantize(np.array(ours[name].astype(mx.float32)))):
+            t = inits[tensor]
+            old = onnx.numpy_helper.to_array(t)
+            assert old.size == new.size and old.dtype == new.dtype, (tensor, old.shape, new.shape, old.dtype, new.dtype)
+            t.CopyFrom(onnx.numpy_helper.from_array(new.reshape(old.shape), tensor))
+        changed += 1
+    assert changed == 186, changed
+    halve(model, next(n for n in model.graph.node if n.name.startswith("/lm_head")), (1, 2, 3), 0)
+
+    shutil.rmtree(out, ignore_errors=True)
+    os.makedirs(out + "/onnx")
+    pieces = {"decoder_model_merged": save(model, "decoder_model_merged_q4", out)}
+    _, model = original("embed_tokens_q4")
+    halve(model, model.graph.node[0], (0, 2, 3), 1)
+    pieces["embed_tokens"] = save(model, "embed_tokens_q4", out)
+    for name in ("tokenizer.json", "tokenizer_config.json", "generation_config.json", "chat_template.jinja"):
         shutil.copy(f"{src}/{name}", out)
+    shutil.copy(f"{base_path(QWEN)}/LICENSE", out)
     config = json.load(open(f"{src}/config.json"))
-    config["transformers.js_config"] = {"use_external_data_format": piece + 1}
+    config["transformers.js_config"] = {"use_external_data_format": pieces}
     with open(f"{out}/config.json", "w") as g:
         json.dump(config, g, indent=1)
-    big = max(os.path.getsize(f"{out}/onnx/{x}") for x in os.listdir(out + "/onnx"))
-    assert big < 100_000_000, "a piece is too big for GitHub"
-    print(f"{piece + 1} pieces, biggest {big / 1e6:.0f} MB")
+    sizes = [os.path.getsize(f"{out}/onnx/{x}") for x in os.listdir(out + "/onnx")]
+    assert max(sizes) < 100_000_000, "a piece is too big for GitHub"
+    print(f"{sum(pieces.values())} pieces, biggest {max(sizes) / 1e6:.0f} MB, {sum(sizes) / 1e6:.0f} MB in all")
 
 
 def page():
     html = open("moth.html", encoding="utf-8").read()
     mark = '<meta charset="utf-8">'
     assert html.count(mark) == 1
-    with open("docs/index.html", "w", encoding="utf-8") as f:
-        f.write(html.replace(mark, mark + '<meta name="moth-web">'))
+    html = html.replace(mark, mark + '<meta name="moth-web">').replace("url(fonts/", "url(../fonts/").replace('import("./', 'import("../')
+    os.makedirs("docs/chat", exist_ok=True)
+    with open("docs/chat/index.html", "w", encoding="utf-8") as f:
+        f.write(html)
     open("docs/.nojekyll", "w").close()
 
 
@@ -110,7 +148,7 @@ if __name__ == "__main__":
     page()
     build(load3())
     with open(f"{OUT}/NOTICE.txt", "w") as f:
-        f.write("PLM 3.2, by Rigg Plop Labs, is a modified version of LFM2.5-350M by Liquid AI, Inc.\n"
+        f.write("PLM 3.3, by Rigg Plop Labs, is a modified version of Qwen3.5-0.8B by the Qwen team at Alibaba Cloud.\n"
                 "Changed files: the model weights (onnx/) were fine-tuned to give it PLM's personality, then compressed to 4 bits "
-                "and split into pieces; config.json was edited to match.\nShared under the LFM Open License v1.0, see LICENSE.\n")
+                "and split into pieces; config.json was edited to match.\nShared under the Apache License 2.0, see LICENSE.\n")
     print("Browser version is in docs/. Try it: python3 -m http.server 8001 -d docs")

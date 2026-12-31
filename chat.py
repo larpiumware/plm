@@ -82,7 +82,7 @@ def moth_three(text, drafts, history, version, extra):
 def title(question, answer):
     try:
         from moth3 import title3
-        return title3(brain.get("three") or wake_three("3.2"), question, answer)
+        return title3(brain.get("three") or wake_three("3.3"), question, answer)
     except (ImportError, FileNotFoundError):
         return ""
 
@@ -106,7 +106,7 @@ def reply(text, drafts, history, model="2.0", off=(), extra={}):
     if model == "1.0":
         yield from moth_one(text)
         return
-    if model in ("3.0", "3.1", "3.2"):
+    if model in ("3.0", "3.1", "3.2", "3.3"):
         yield from moth_three(text, drafts, history, model, extra)
         return
     if not os.path.exists(SAVE):
@@ -163,7 +163,7 @@ class Handler(BaseHTTPRequestHandler):
         name = self.path.split("?")[0]
         if name == "/":
             path, kind = "moth.html", "text/html"
-        elif name in ("/eyes.js", "/mcp.js"):
+        elif name in ("/eyes.js", "/mcp.js", "/test.js"):
             path, kind = "docs" + name, "text/javascript"
         elif re.fullmatch(r"/fonts/[\w-]+\.woff2", name):
             path, kind = "docs" + name, "font/woff2"
@@ -214,7 +214,7 @@ class Handler(BaseHTTPRequestHandler):
             tools = [t for t in data.get("tools", []) if isinstance(t, dict)][:8]
             extra = {"tools": tools or None, "system": str(data.get("system", ""))[:6000],
                      "after": [[str(w), str(t)[:6000]] for w, t in data.get("after", [])[-20:]]}
-            model = data.get("model") if data.get("model") in ("1.0", "3.0", "3.1", "3.2") else "2.0"
+            model = data.get("model") if data.get("model") in ("1.0", "3.0", "3.1", "3.2", "3.3") else "2.0"
         except Exception:
             return self.send_error(400)
         self.send_response(200)
@@ -222,7 +222,7 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         try:
             for event in reply(text, drafts, history, model, off, extra):
-                self.wfile.write(json.dumps(event if model == "3.2" else renamed(event)).encode() + b"\n")
+                self.wfile.write(json.dumps(event if model in ("3.2", "3.3") else renamed(event)).encode() + b"\n")
         except (BrokenPipeError, ConnectionResetError):
             pass
         except Exception as e:

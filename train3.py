@@ -12,11 +12,12 @@ except ImportError:
     os.execv(env, [env, __file__, *sys.argv[1:]])
 
 import mlx.core as mx
-from moth3 import ADAPTER, BASE, WEIGHTS, base_path, load3, samples
+from moth3 import ADAPTERS, BASE, base_path, load3, samples
 from facts import all_facts
 from practice import code_problems, puzzles, right_code
 from voice import TALKS, VOICE
 
+ADAPTER = ADAPTERS["3.2"]
 DATA, SKILLS = "data/moth3", "data/moth32_{}.jsonl"
 STEPS, BATCH = 1000, 4
 LRS = (4e-5, 8e-5)
@@ -201,7 +202,7 @@ if __name__ == "__main__":
         for folder in parts:
             shutil.rmtree(folder)
         from moth3 import answer3
-        brain = load3()
+        brain = load3(ADAPTER)
         for q in ["hey, who are you?", "write a python function that reverses a string"]:
             print(f"\nyou: {q}\nmoth: {answer3(brain, [], q)[0]}")
         print("\nMoth 3.2 is ready. Run: python3 chat.py")

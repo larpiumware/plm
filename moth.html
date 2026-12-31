@@ -39,6 +39,7 @@ input[type=checkbox]:checked::after,input[type=radio]:checked::after{content:"";
 
 aside{width:260px;flex-shrink:0;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:14px 10px;gap:6px}
 .nav{display:flex;align-items:center;gap:14px;padding:9px 12px;border-radius:10px;text-align:left;width:100%}
+a.nav{color:inherit;text-decoration:none}
 .nav:hover,.nav:focus-within{background:var(--panel)}
 .nav svg{width:20px;height:20px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .nav kbd{margin-left:auto;font:inherit;font-size:.85rem;color:var(--dim)}
@@ -112,6 +113,7 @@ main::-webkit-scrollbar,#chats::-webkit-scrollbar,.set-body::-webkit-scrollbar{d
 .out{border-top:1px solid var(--line);padding:10px 14px;white-space:pre-wrap;overflow-wrap:anywhere;font:.85rem/1.5 var(--mono)}
 .out b{display:block;color:var(--dim);font:500 .7rem var(--ui);letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
 .out.err{color:#e06c6c}
+.tested{margin-top:10px;font-size:.88rem;color:var(--dim)}.tested summary{cursor:pointer;width:fit-content}.tested.bad summary{color:var(--lamp)}.tested pre{margin:8px 0;padding:10px 12px;background:var(--panel);border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;font:.85rem/1.5 var(--mono)}
 .out iframe{display:block;width:100%;height:440px;border-radius:8px;border:1px solid var(--line);background:#fff}
 .teach{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:.85rem}
 .teach span{color:var(--dim)}
@@ -214,38 +216,6 @@ textarea:focus-visible{outline:0}
 [hidden]{display:none!important}
 #login .back{color:var(--dim);font-size:.88rem;text-align:center}
 
-#front{position:fixed;inset:0;z-index:11;display:none;flex-direction:column;overflow:auto;background:var(--bg);padding:clamp(20px,4vw,48px)}
-.front #front{display:flex;visibility:visible}
-.front #login{display:none}
-#front a{color:inherit;text-underline-offset:.25em}
-#front header,#front footer{width:100%;max-width:1120px;margin:0 auto;display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px 24px}
-#front header b{font-size:1.25rem;font-weight:700}
-#front footer{color:var(--dim);font-size:.88rem}
-.hero{flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:32px clamp(32px,6vw,96px);width:100%;max-width:1120px;margin:0 auto;padding:40px 0}
-.hero h1{font:500 clamp(2rem,4.6vw,3.5rem)/1.12 var(--ui);letter-spacing:-.02em;max-width:13em;text-wrap:balance}
-.hero p{max-width:34em;margin-top:20px;font-size:1.1rem}
-.hero #needs{color:var(--dim);font-size:.88rem;margin-top:16px}
-#front .start{display:inline-block;margin-top:32px;background:var(--lamp);color:var(--bg);border-radius:11px;padding:12px 22px;font-weight:700;text-decoration:none}
-#frontArt{--x:85%;--y:0%;font:clamp(9px,min(1.9vh,1.55vw),17px)/1.1 var(--mono);white-space:pre;color:transparent;-webkit-background-clip:text;background-clip:text;
-  background-image:radial-gradient(circle 22em at var(--x) var(--y),var(--lamp),color-mix(in srgb,var(--lamp) 28%,var(--bg)))}
-#front>*{flex-shrink:0}
-.hero{min-height:74vh}
-.scores{width:100%;max-width:1120px;margin:0 auto;padding:24px 0 88px}
-.scores h2{font:500 1.6rem/1.25 var(--ui)}
-.scores>p{color:var(--dim);max-width:44em;margin-top:10px}
-#skills{display:flex;flex-wrap:wrap;gap:6px;margin:28px 0 24px}
-#skills label{position:relative;padding:6px 14px;border-radius:9px;color:var(--dim);cursor:pointer}
-#skills label:hover{color:var(--ink)}
-#skills label:has(:checked){background:var(--panel);color:var(--ink)}
-#skills label:has(:focus-visible){outline:2px solid var(--ink)}
-#bars{list-style:none;padding:0;display:grid;gap:14px}
-#bars li{display:grid;grid-template-columns:4.5em minmax(0,1fr) 3em;align-items:center;gap:14px;color:var(--dim)}
-#bars i{height:14px;min-width:2px;border-radius:0 4px 4px 0;background:var(--dim);transition:width .3s}
-#bars span:last-child{text-align:right}
-#bars li:first-child{color:var(--ink);font-weight:700}
-#bars li:first-child i{background:var(--lamp)}
-.scores>.how{font-size:.88rem;margin-top:28px}
-@media (max-width:760px){.hero{grid-template-columns:minmax(0,1fr);align-content:center;padding:32px 0}#frontArt{order:-1;font-size:9px;width:fit-content}}
 #modelMenu h4{font:500 .72rem var(--ui);color:var(--dim);padding:10px 10px 4px;border-top:1px solid var(--line);margin-top:6px}
 .plain-btn{border:1px solid var(--line);border-radius:9px;padding:7px 14px;white-space:nowrap}
 .plain-btn:hover{border-color:var(--dim)}
@@ -320,27 +290,6 @@ fieldset{border:0;padding:0;min-width:0}
 
 <div id="drag" aria-hidden="true"></div>
 
-<section id="front" aria-labelledby="frontTitle">
-  <header><b>plm</b><a href="#sign-in">Sign in</a></header>
-  <div class="hero">
-    <div>
-      <h1 id="frontTitle">A small AI that runs in your browser</h1>
-      <p>plm chats, writes code, and reads your pictures and files. It thinks on your own computer, so your chats stay with you.</p>
-      <a class="start" href="#sign-in">Start chatting</a>
-      <p id="needs">Free. Your first message downloads plm, about 300 MB.</p>
-    </div>
-    <pre id="frontArt" aria-hidden="true"></pre>
-  </div>
-  <div class="scores">
-    <h2 id="scoresTitle">How plm has grown</h2>
-    <p>plm 3.2 against the versions before it. It's about level with 3.1, and well ahead of 3.0 and 2.0.</p>
-    <div id="skills" role="radiogroup" aria-label="Skill"></div>
-    <ul id="bars" aria-live="polite" aria-labelledby="scoresTitle"></ul>
-    <p class="how">Scores out of 100 on plm's own test: 83 questions, each asked 8 times on a Mac. The browser version is compressed, so it can do a little worse. <a href="https://github.com/larpiumware/plm/blob/main/GUIDE.md#the-versions">More about the test</a></p>
-  </div>
-  <footer><span>Made by Rigg Plop Labs</span><a href="https://github.com/larpiumware/plm">Source code</a></footer>
-</section>
-
 <section id="login" aria-labelledby="loginTitle">
   <form id="loginForm">
     <pre aria-hidden="true" id="loginArt"></pre>
@@ -350,11 +299,12 @@ fieldset{border:0;padding:0;min-width:0}
     <button class="go" id="go">Continue</button>
     <div id="loginMsg" role="alert"></div>
     <p>New here? This makes your account. It's only saved on this device, so a forgotten password can't be reset.</p>
-    <a class="back" id="back" href="#" hidden>Back</a>
+    <a class="back" id="back" href="../" hidden>Back to the main page</a>
   </form>
 </section>
 
 <aside id="side" aria-label="chats">
+  <a class="nav" id="navHome" href="../" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 9.500V20h12V9.500"/></svg>Main page<kbd></kbd></a>
   <button id="new" class="nav" aria-label="new chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>New<kbd id="newKey"></kbd></button>
   <button class="nav" id="navPlugins"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/></svg>Plugins<kbd></kbd></button>
   <button class="nav" id="navMcp"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="6.500" rx="2"/><rect x="4" y="13.500" width="16" height="6.500" rx="2"/><path d="M8 7.250h.01M8 16.750h.01"/></svg>MCP servers<kbd></kbd></button>
@@ -383,7 +333,8 @@ fieldset{border:0;padding:0;min-width:0}
           <div class="picker">
             <button type="button" id="modelBtn" aria-haspopup="menu" aria-expanded="false"></button>
             <div id="modelMenu" role="menu" hidden>
-              <button type="button" role="menuitemradio" data-model="3.2"><b>plm 3.2</b><small>Newest, by Rigg Plop Labs</small></button>
+              <button type="button" role="menuitemradio" data-model="3.3"><b>plm 3.3</b><small>Newest and biggest, by Rigg Plop Labs</small></button>
+              <button type="button" role="menuitemradio" data-model="3.2"><b>plm 3.2</b><small>Smaller and faster</small></button>
               <button type="button" role="menuitemradio" data-model="3.1"><b>plm 3.1</b><small>Best with facts</small></button>
               <button type="button" role="menuitemradio" data-model="3.0"><b>plm 3.0</b><small>The first of the 3 series</small></button>
               <h4>Legacy models</h4>
@@ -527,14 +478,14 @@ const THEMES=[["system","auto"],["night","night"],["day","day"],["paper","paper"
   ["ocean","ocean"],["midnight","midnight"],["ember","ember"],["rose","rose"],["mono","mono"]];
 const LEVELS=[[1,"Low"],[2,"Medium"],[4,"High"],[8,"XHigh"],[16,"Max"]];
 
-let settings=Object.assign({theme:"system",name:"user",keepOpen:false,style:"ascii",size:"normal",glow:true,drawing:true,enterSends:true,model:"3.2"},
+let settings=Object.assign({theme:"system",name:"user",keepOpen:false,style:"ascii",size:"normal",glow:true,drawing:true,enterSends:true,model:"3.3"},
   store.get("moth.settings",{}));
 for(const k of["plugins","mcp"])if(!Array.isArray(settings[k]))settings[k]=[];
 if(!Array.isArray(settings.off))settings.off=[];
 const on=t=>!settings.off.includes(t);
 if(account&&settings.name==="user"&&account.name)settings.name=account.name;
 if(settings.look!==3)Object.assign(settings,{look:3,style:"ascii",glow:true,drawing:true});
-if(WEB)settings.model="3.2";
+if(WEB||settings.newest!=="3.3")Object.assign(settings,{newest:"3.3",model:"3.3"});
 let chats=store.get("moth.chats",[]);
 let current=store.get("moth.current",null);
 let busy=null;
@@ -568,7 +519,7 @@ tabs.forEach((t,i)=>{
   t.onkeydown=e=>{const d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();const n=tabs[(i+d+tabs.length)%tabs.length];n.click();n.focus()}};
 });
 const TOOLS=[["calc","Calculator","Exact answers for sums like 12*7",1],["clock","Date and time","Knows the time and what day it is",1],["chance","Coin and dice","Flips coins and rolls dice",1],
-  ["run","Run Python","The run button on Python code",1],["files","Pictures, sound and files","Read on this computer. The first picture downloads a 370 MB vision model, and the first recording an 80 MB speech model",0],["voice","Voice typing","",0],["names","Name chats","plm writes a title for each new chat",0]];
+  ["test","Test its own code","plm runs the Python and JavaScript it writes, and fixes it if it breaks",0],["run","Run code","The run button on Python and JavaScript",0],["files","Pictures, sound and files","Read on this computer. The first picture downloads a 370 MB vision model, and the first recording an 80 MB speech model",0],["voice","Voice typing","",0],["names","Name chats","plm writes a title for each new chat",0]];
 $("toolList").append(...TOOLS.filter(t=>!t[3]||!WEB).map(([id,name,what])=>{
   const box=el("input",{type:"checkbox",checked:on(id)});
   box.onchange=()=>{settings.off=settings.off.filter(x=>x!==id);if(!box.checked)settings.off.push(id);saveSettings();applyTools();if(chatNow())render()};
@@ -597,7 +548,7 @@ modelBtn.onclick=()=>openMenu(menu.hidden);
 menu.onclick=e=>{const b=e.target.closest("[data-model]");if(!b)return;settings.model=b.dataset.model;saveSettings();showModel();openMenu(false);q.focus()};
 document.addEventListener("click",e=>{if(!e.target.closest(".picker"))openMenu(false)});
 showModel();
-if(WEB){$("think").closest(".think-ctl").style.display="none";modelBtn.disabled=true;modelBtn.textContent="plm 3.2"}
+if(WEB){$("navHome").hidden=false;$("think").closest(".think-ctl").style.display="none";modelBtn.disabled=true;modelBtn.textContent="plm 3.3"}
 
 const chatNow=()=>chats.find(c=>c.id===current);
 function saveChats(){store.set("moth.chats",chats);store.set("moth.current",current)}
@@ -738,17 +689,28 @@ footer{background:var(--deep);color:var(--pale);padding:32px 7vw}footer a{color:
 ${look}
 </style>${sorted(doc)}`;
 }
+async function runCode(kind,code,signal){
+  if(WEB||kind!=="python")return(await import("./test.js")).run(kind,code,signal);
+  const r=await(await fetch("/run",{method:"POST",signal,headers:{"Content-Type":"application/json"},body:JSON.stringify({code})})).json();
+  return{ok:r.output.startsWith("not run: ")&&!r.output.includes("broken python")?null:r.ok,output:r.output==="(ran fine, printed nothing)"?"":r.output};
+}
+function testNote(t){
+  const say=t.ok?t.fixed?"It broke at first, so plm fixed it. Now it runs":"Tested: it runs without errors":"Tested: it still has an error";
+  const d=el("details",{className:"tested"+(t.ok?"":" bad")},el("summary",{textContent:say}));
+  d.append(el("pre",{textContent:[t.example,t.output].filter(Boolean).join("\n")||"It printed nothing."}));
+  if(t.ok)d.append(el("small",{textContent:"This shows that it runs, not that every answer is right."}));
+  return d;
+}
 function codeBox(code,lang){
   const tools=el("span",{className:"tools-row"},copyBtn(()=>code)),box=el("div",{className:"code"},el("header",{},el("span",{textContent:lang||"code"}),tools),el("pre",{},el("code",{textContent:code})));
   const out=el("div",{className:"out"});out.hidden=true;box.append(out);
-  if(!WEB&&on("run")&&(lang==="python"||lang==="py")){
+  if(on("run")&&["python","py","js","javascript"].includes(lang)&&code.trim()){
     const run=el("button",{type:"button",className:"small-btn",textContent:"run"});
     run.onclick=async()=>{
-      out.hidden=false;out.className="out";out.textContent="running...";
-      try{
-        const r=await(await fetch("/run",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code})})).json();
-        out.className="out"+(r.ok?"":" err");out.replaceChildren(el("b",{textContent:r.ok?"output":"didn't work"}),r.output);
-      }catch{out.textContent="couldn't reach plm. is python3 chat.py running?"}
+      out.hidden=false;out.className="out";out.textContent=WEB&&lang[0]==="p"?"running... the first time downloads Python, about 12 MB":"running...";run.disabled=true;
+      try{const r=await runCode(lang[0]==="p"?"python":"js",code);out.className="out"+(r.ok?"":" err");out.replaceChildren(el("b",{textContent:r.ok?"output":"didn't work"}),r.output||"(ran fine, printed nothing)")}
+      catch{out.textContent=WEB?"couldn't run it.":"couldn't reach plm. is python3 chat.py running?"}
+      run.disabled=false;
     };
     tools.prepend(run);
   }
@@ -861,7 +823,7 @@ function drawMoth(m,question,last){
     m.steps.slice(split).forEach(s=>t.stepAfter(s));
     t.finish(m.secs||1,m.tool);t.el.open=false;turn.append(t.el);
   }
-  const box=el("div",{className:"answer"});fillAnswer(box,m.text);
+  const box=el("div",{className:"answer"});fillAnswer(box,m.text);if(m.test)box.append(testNote(m.test));
   turn.append(...(m.tools||[]).map(usedTool),box,actions(m,question,last));
   log.append(turn);
 }
@@ -1094,12 +1056,12 @@ async function ask(text,files=[]){
       if(/built-in tools/.test(ev.text))moth.tool=true;
     }else if(ev.type==="ideas"){
       writing=true;
-      if(ev.ideas[0]?.startsWith("<|tool")){t.status("Choosing a tool");return}
+      if(/^<(\|tool|tool_call)/.test(ev.ideas[0]||"")){t.status("Choosing a tool");return}
       if(n===1)fillAnswer(box,ev.ideas[0]);
       else t.ideas(ev.ideas,true);
     }else if(ev.type==="done"){
       writing=true;moth.text=ev.reply;moth.ideas=ev.ideas||[];
-      if(ev.reply.includes("<|tool_call_start|>"))return;
+      if(/<(\|tool_call_start\||tool_call)>/.test(ev.reply))return;
       t.ideas(moth.ideas,false);fillAnswer(box,ev.reply);
     }
     if(stick)toBottom();
@@ -1115,17 +1077,48 @@ async function ask(text,files=[]){
     saveChats();
     const sent=fullText(mine);
     const me=!files.length&&!pluginNotes()&&identity(text.trim(),model);
-    const system=model[0]==="3"?[pluginNotes(),wantsPage(sent)?PAGE_HINT:""].filter(Boolean).join("\n\n"):"",given=model[0]==="3"&&!me&&settings.mcp.some(m=>m.on)?await toolsFor(sent,ctrl.signal):[],tools=given.map(x=>x.spec),after=[];
-    const write=async()=>{
-      if(WEB)return(await import("./brain.js")).think(history,sent,handle,ctrl.signal,{tools,after,system});
-      const r=await fetch("/say",{method:"POST",signal:ctrl.signal,headers:{"Content-Type":"application/json"},body:JSON.stringify({text:sent,drafts:n,history,model,off:settings.off,tools,after,system})});
+    const system=model[0]==="3"?[pluginNotes(),wantsPage(sent)?PAGE_HINT:""].filter(Boolean).join("\n\n"):"",given=model[0]==="3"&&!me&&settings.mcp.some(m=>m.on)?await toolsFor(sent,ctrl.signal):[],tools=given.map(x=>x.spec);let after=[];
+    const write=async(tell=handle,drafts=n)=>{
+      if(WEB)return(await import("./brain.js")).think(history,sent,tell,ctrl.signal,{tools,after,system});
+      const r=await fetch("/say",{method:"POST",signal:ctrl.signal,headers:{"Content-Type":"application/json"},body:JSON.stringify({text:sent,drafts,history,model,off:settings.off,tools,after,system})});
       if(!r.ok||!r.body)throw new Error("down");
       const reader=r.body.getReader(),dec=new TextDecoder();let buf="";
       for(;;){
         const{value,done}=await reader.read();if(done)break;
         buf+=dec.decode(value,{stream:true});
-        let i;while((i=buf.indexOf("\n"))>=0){const l=buf.slice(0,i);buf=buf.slice(i+1);if(l.trim())handle(JSON.parse(l))}
+        let i;while((i=buf.indexOf("\n"))>=0){const l=buf.slice(0,i);buf=buf.slice(i+1);if(l.trim())tell(JSON.parse(l))}
       }
+    };
+    const testOwn=async()=>{
+      const T=await import("./test.js"),stop=ctrl.signal,past=[...after];let ex="",fixed=false,before="";
+      const run=async()=>{
+        const p=T.pieces(moth.text);if(!p||T.cantRun(p.kind,p.code))return null;
+        if(p.kind==="html"){const e=T.reads(p.code);return p.code.includes("<script")?{ok:!e,output:e}:null}
+        t.status(WEB&&p.kind==="python"?"Testing the code (the first time downloads Python, about 12 MB)":"Testing the code");
+        let r=await runCode(p.kind,p.code,stop);if(r.ok===null)return null;
+        const name=T.callable(p.kind,p.code);
+        if(r.ok&&!r.output&&name){
+          if(!ex){
+            const tell=`Write one line of ${p.kind==="python"?"Python":"JavaScript"} that calls ${name} with a simple example and prints what it returns. Reply with only that line.`;let said="";
+            after=[...past,["moth",moth.text],["you",tell]];await write(ev=>{if(ev.type==="done")said=ev.reply},1);ex=T.example(p.kind,name,said);
+          }
+          if(ex&&!stop.aborted){const x=await runCode(p.kind,p.code+"\n"+ex,stop);if(x.ok!==null)r={...x,example:ex}}
+        }
+        return r;
+      };
+      try{
+        let r=await run();
+        for(let i=0;r&&!r.ok&&i<2&&!stop.aborted;i++){
+          const was=moth.text;before||=was;t.status("Fixing an error it found");
+          after=[...past,["moth",was],["you",`I ran your code${r.example?" with "+r.example:""} and got this error:\n${r.output.slice(-600)}\nFix it. Reply with the complete corrected code and one short sentence.`]];
+          await write();if(stop.aborted||!T.pieces(moth.text)){moth.text=was;break}
+          fixed=true;r=await run()||r;
+        }
+        if(r&&!r.ok&&before)moth.text=before;
+        if(r)moth.test={ok:r.ok,fixed:fixed&&r.ok,example:r.example||"",output:r.output.slice(0,1500)};
+      }catch{if(before&&!stop.aborted)moth.text=before}
+      if(!moth.text)moth.text=before;
+      moth.ideas=[];fillAnswer(box,moth.text);if(moth.test)box.append(testNote(moth.test));
     };
     if(me)handle({type:"done",reply:me,ideas:[]});
     else for(let round=0;;round++){
@@ -1150,6 +1143,7 @@ async function ask(text,files=[]){
     }
     if(ctrl.signal.aborted)throw new Error("stopped");
     if(!moth.text)throw new Error("down");
+    if(on("test")&&model[0]==="3"&&!me)await testOwn();
   }catch(e){
     if(!ctrl.signal.aborted&&e.name==="EncodingError")e=Object.assign(new Error("I couldn't open that recording. It may be damaged, or a kind of sound I can't play."),{plain:true});
     if(ctrl.signal.aborted)moth.text=moth.text||(box.textContent.trim()+" (stopped)").trim();
@@ -1294,16 +1288,6 @@ if(account){
     delete ACCOUNTS[ME];disk.set("plm.accounts",ACCOUNTS);localStorage.removeItem("plm.me");location.reload();
   };
 }else{
-  document.body.classList.add("signed-out");$("loginArt").textContent=$("frontArt").textContent=ART;$("back").hidden=!WEB;
-  const show=()=>{const front=WEB&&location.hash!=="#sign-in";document.body.classList.toggle("front",front);if(!front)$("email").focus()};
-  addEventListener("hashchange",show);show();
-  const TESTED=["3.2", "3.1", "3.0", "2.0"],SCORES={"Overall":[93,91,84,27],"Python":[93,92,92,37],"Web code":[93,92,94,11],"Facts":[82,79,60,1],"Chat":[98,100,100,85],"Math":[100,100,100,12],"Logic":[99,90,69,14],"Reading":[98,98,86,77],"Instructions":[87,85,85,5]};
-  $("bars").append(...TESTED.map(v=>el("li",{},el("span",{textContent:"plm "+v}),el("i"),el("span"))));
-  const compare=skill=>[...$("bars").children].forEach((li,i)=>{const n=SCORES[skill][i];li.children[1].style.width=n+"%";li.children[2].textContent=n});
-  $("skills").append(...Object.keys(SCORES).map((name,i)=>el("label",{},el("input",{className:"sr",type:"radio",name:"skill",checked:!i,onchange:()=>compare(name)}),name)));
-  compare("Overall");
-  $("front").onpointermove=e=>{const a=$("frontArt"),r=a.getBoundingClientRect();a.style.setProperty("--x",e.clientX-r.left+"px");a.style.setProperty("--y",e.clientY-r.top+"px")};
-  if(WEB)Promise.resolve(navigator.gpu?.requestAdapter()).catch(()=>null).then(gpu=>{
-    if(!gpu)$("needs").textContent="This browser can't run plm, because it doesn't have WebGPU. Open this page in a recent Chrome, Edge or Safari on a computer."});
+  document.body.classList.add("signed-out");$("loginArt").textContent=ART;$("back").hidden=!WEB;$("email").focus();
 }
 </script></html>

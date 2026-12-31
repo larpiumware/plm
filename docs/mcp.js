@@ -42,7 +42,7 @@ export async function connect(server,send,signal){
     if(m.error)throw new Error(m.error.message||"It answered with an error.");
     return m.result;
   };
-  version=(await rpc("initialize",{protocolVersion:VERSION,capabilities:{},clientInfo:{name:"plm",version:"3.2"}})).protocolVersion;
+  version=(await rpc("initialize",{protocolVersion:VERSION,capabilities:{},clientInfo:{name:"plm",version:"3.3"}})).protocolVersion;
   await rpc("notifications/initialized",{},true);
   const tools=[];let cursor;
   do{const r=await rpc("tools/list",cursor?{cursor}:{});tools.push(...r.tools||[]);cursor=r.nextCursor}while(cursor&&tools.length<200);
@@ -68,8 +68,14 @@ export function forPlm(list,message,max=8){
       return{...x,name,spec:{name,description:String(x.tool.description||"").slice(0,240),parameters:{type:"object",properties:props,required:s.required||[]}}};
     });
 }
-export const CALL=/<\|tool_call_start\|>([\s\S]*?)(?:<\|tool_call_end\|>|$)/;
+export const CALL=/<(?:\|tool_call_start\||tool_call)>([\s\S]*?)(?:<\|tool_call_end\|>|<\/tool_call>|$)/;
+function tagged(src){
+  const f=/^\s*<function=([\w.-]+)>([\s\S]*?)<\/function>\s*$/.exec(src);if(!f)return null;
+  const args=[...f[2].matchAll(/<parameter=([\w.-]+)>\n?([\s\S]*?)\n?<\/parameter>/g)].map(m=>[m[1],m[2]]);
+  return f[2].replace(/<parameter=[\w.-]+>[\s\S]*?<\/parameter>/g,"").trim()?null:[{name:f[1],args:Object.fromEntries(args)}];
+}
 export function readCalls(src){
+  if(src.includes("<function="))return tagged(src);
   let i=0;
   const ws=()=>{while(/\s/.test(src[i]||""))i++},bad=()=>{throw 0},eat=c=>{ws();if(src[i]!==c)bad();i++},at=c=>{ws();return src[i]===c};
   const word=()=>{ws();const m=/^[A-Za-z_]\w*/.exec(src.slice(i));if(!m)bad();i+=m[0].length;return m[0]};
@@ -98,6 +104,7 @@ export function tidyArgs(args,schema={}){
     const t=[].concat(schema.properties?.[k]?.type||[]);
     if(t.includes("string")&&typeof v==="number")v=String(v);
     else if((t.includes("number")||t.includes("integer"))&&typeof v==="string"&&v.trim()&&!isNaN(v))v=Number(v);
+    else if((t.includes("array")||t.includes("object"))&&typeof v==="string"){try{v=JSON.parse(v)}catch{}}
     else if(t.includes("boolean")&&/^(true|false)$/i.test(v))v=/^true$/i.test(v);
     return[k,v];
   }));

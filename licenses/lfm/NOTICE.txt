@@ -1,0 +1,3 @@
+PLM 3.0, 3.1 and 3.2 (moth3_adapter/, moth31_adapter/ and moth32_adapter/), by Rigg Plop Labs, are modified versions of LFM2.5-350M by Liquid AI, Inc.
+The model weights were fine-tuned to give them PLM's personality and skills.
+Shared under the LFM Open License v1.0, see LICENSE.

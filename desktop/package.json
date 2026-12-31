@@ -1,7 +1,7 @@
 {
   "name": "plm",
   "productName": "plm",
-  "version": "3.2.0",
+  "version": "3.3.0",
   "private": true,
   "description": "plm by Rigg Plop Labs",
   "main": "main.js",

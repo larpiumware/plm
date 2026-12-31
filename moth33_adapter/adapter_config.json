@@ -1,0 +1,11 @@
+{
+ "model": "Qwen/Qwen3.5-0.8B",
+ "fine_tune_type": "lora",
+ "num_layers": 24,
+ "lora_parameters": {
+  "rank": 16,
+  "scale": 1.0,
+  "dropout": 0.05
+ },
+ "iters": 639
+}

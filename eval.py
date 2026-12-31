@@ -238,7 +238,7 @@ def check_chat(text):
     return known * fresh * short, f"{known:.0%} real words, {fresh:.0%} not repeated, {len(text)} characters"
 
 
-MODELS = [("plm 2.0", "2.0"), ("original lfm2.5", "lfm"), ("plm 3.0", "3.0"), ("plm 3.1", "3.1"), ("plm 3.2", "3.2")]
+MODELS = [("plm 2.0", "2.0"), ("original lfm2.5", "lfm"), ("plm 3.0", "3.0"), ("plm 3.1", "3.1"), ("plm 3.2", "3.2"), ("plm 3.3", "3.3"), ("original qwen3.5", "qwen")]
 
 
 def compare(fresh=""):
@@ -287,7 +287,7 @@ def main():
     if "compare" in sys.argv:
         compare(fresh)
         return webbrowser.open("file://" + os.path.abspath(f"eval_compare{fresh}.html"))
-    version = next((v for v in ("3.1", "3.0", "2.0", "lfm") if v in sys.argv), "3.2")
+    version = next((v for v in ("3.2", "3.1", "3.0", "2.0", "lfm", "qwen") if v in sys.argv), "3.3")
     label = next(n for n, v in MODELS if v == version)
     if version == "2.0":
         if not os.path.exists(SAVE):
@@ -296,11 +296,11 @@ def main():
         step = torch.load(SAVE, map_location="cpu")["step"]
     else:
         import mlx.core as mx
-        from moth3 import ADAPTERS, answer3, load3, samples
+        from moth3 import ADAPTERS, BASE, QWEN, answer3, load3, samples
         folder = ADAPTERS.get(version)
         if folder and not os.path.exists(folder + "/adapters.safetensors"):
             sys.exit(f"No trained plm {version} yet. Run: python3 train3.py")
-        model, reply_to, seed = load3(folder), answer3, mx.random.seed
+        model, reply_to, seed = load3(folder, QWEN if version == "qwen" else BASE), answer3, mx.random.seed
         step = json.load(open(folder + "/adapter_config.json"))["iters"] if folder else 0
     tasks = questions(eval_fresh if fresh else sys.modules[__name__])
     start = time.time()

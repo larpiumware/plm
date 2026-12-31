@@ -27,7 +27,7 @@ env/bin/python -m pip install torch mlx-lm
 env/bin/python chat.py
 ```
 
-This adds thinking (PLM writes several answers and picks one), running Python code, and teaching PLM with feedback.
+This adds thinking (PLM writes several answers and picks one) and teaching PLM with feedback.
 PLM 2.0 is too big to include here; `mini.py`, `teach.py` and `train.py` make it.
 
 ## Desktop app (Mac)
@@ -69,25 +69,36 @@ plm asks before it uses a tool. On the website, a server also has to allow web p
 
 The 5-hour limit in the sidebar counts your messages, but it's just for show: plm never stops you.
 
+## Testing its own code
+
+After plm writes Python or JavaScript, it runs the code, tries an example, and shows what came out. If there's an error, it reads it and tries to fix the code, up to two times. This shows that the code runs, not that every answer is right. For web pages it only checks that the scripts can be read.
+
+The code runs sealed off from your files, your chats and the internet. On the website, Python comes from [Pyodide](https://pyodide.org), about 12 MB the first time. Turn testing off in Settings, under Tools.
+
 ## Sound and web pages
 
 Attach an MP3 or another recording and plm writes down what is said in it, up to 10 minutes. It hears words, not music, and expects your computer's language.
 
 When you ask for a web page, plm writes the words and the app adds the design. There are ten styles, and recent ones aren't repeated. Pages that come with their own style are left alone. "save" keeps the page with its design.
 
+## The website
+
+`docs/index.html` is the main page; edit it directly. The chat is at `docs/chat/`, and is made from `moth.html`, so edit that and then run `env/bin/python -c "import build_web; build_web.page()"`.
+
 ## Change plm
 
 1. Edit PLM's personality in `voice.py`.
-2. `env/bin/python train3.py` trains it. This takes about an hour. (The released 3.2 is 3.1 trained further in several rounds and averaged, with extra lessons from `lessons.py`, so yours will differ.)
-3. `env/bin/python eval.py 3.2` tests it.
+2. `env/bin/python train33.py` trains it. This takes about an hour on an M4. It stops by itself if it uses too much memory. (`train3.py` makes the older 3.2.)
+3. `env/bin/python eval.py 3.3` tests it.
 4. `env/bin/python -m pip install onnx onnxruntime`, then `env/bin/python build_web.py` remakes the browser version in `docs/`.
 
-Training needs `data/dolly.jsonl` and `data/code_alpaca.json`, which `train.py` downloads.
+The lessons for 3.3 are in `data/plm33`, one chat per line. That folder isn't on GitHub. `train3.py` needs `data/dolly.jsonl` and `data/code_alpaca.json`, which `train.py` downloads.
 
 ## License
 
-PLM's weights (`moth3_adapter/`, `moth31_adapter/`, `moth32_adapter/` and `docs/model/`) are a modified version of [LFM2.5-350M](https://huggingface.co/LiquidAI/LFM2.5-350M)
-by Liquid AI, shared under the LFM Open License v1.0. See `docs/model/moth3/LICENSE` and `NOTICE.txt`.
-Companies with $10 million or more in yearly revenue can't use them commercially under that license.
+PLM 3.3's weights (`moth33_adapter/` and `docs/model/`) are a modified version of [Qwen3.5-0.8B](https://huggingface.co/Qwen/Qwen3.5-0.8B) by the Qwen team, shared under the [Apache License 2.0](licenses/qwen/LICENSE).
+
+The older weights (`moth3_adapter/`, `moth31_adapter/` and `moth32_adapter/`) are a modified version of [LFM2.5-350M](https://huggingface.co/LiquidAI/LFM2.5-350M) by Liquid AI, shared under the [LFM Open License v1.0](licenses/lfm/LICENSE).
+Companies with $10 million or more in yearly revenue can't use the older ones commercially under that license.
 
 The font is [Iosevka Charon](https://fonts.google.com/specimen/Iosevka+Charon), shared under the SIL Open Font License. See `docs/fonts/OFL.txt`.

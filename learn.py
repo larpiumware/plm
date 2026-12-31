@@ -31,23 +31,21 @@ def lessons():
 
 
 def learn3(pairs):
-    import train3
+    import train33
     from moth3 import answer3, load3
-    old = [json.loads(l) for l in open(f"{train3.DATA}/train.jsonl", encoding="utf-8")]
-    new = [train3.chat(q, a) for q, a in pairs]
-    rows = random.sample(old, min(200, len(old))) + [random.choice(new) for _ in range(200)]
-    random.shuffle(rows)
-    train3.write_data("data/moth3_lessons", rows)
-    train3.train("data/moth3_lessons", 100, 5e-5, train3.ADAPTER + ".new", resume=train3.WEIGHTS)
-    train3.install(train3.ADAPTER + ".new")
-    print(f"Saved. The chat picks it up on your next message. (Backup: {train3.ADAPTER}.old)")
+    old = train33.lessons() if os.path.exists(f"{train33.DATA}/train.jsonl") else []
+    new = [{"messages": [{"role": "user", "content": q}, {"role": "assistant", "content": a}]} for q, a in pairs]
+    rows = random.sample(old, min(200, len(old))) + [random.choice(new) for _ in range(100)]
+    train33.train(rows, train33.ADAPTER + ".new", 2e-5, train33.ADAPTER)
+    train33.install(train33.ADAPTER + ".new")
+    print(f"Saved. The chat picks it up on your next message. (Backup: {train33.ADAPTER}.old)")
     brain = load3()
     for q, _ in pairs[:3]:
         print(f"\nyou: {q}\nmoth now: {answer3(brain, [], q)[0][:200]}")
 
 
 def main():
-    three = "2.0" not in sys.argv and os.path.exists("moth32_adapter/adapters.safetensors")
+    three = "2.0" not in sys.argv and os.path.exists("moth33_adapter/adapters.safetensors")
     if not three and not os.path.exists(SAVE):
         sys.exit("No trained Moth yet. Run: python3 train.py")
     if not os.path.exists(FEEDBACK):

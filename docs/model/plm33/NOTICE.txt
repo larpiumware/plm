@@ -1,0 +1,3 @@
+PLM 3.3, by Rigg Plop Labs, is a modified version of Qwen3.5-0.8B by the Qwen team at Alibaba Cloud.
+Changed files: the model weights (onnx/) were fine-tuned to give it PLM's personality, then compressed to 4 bits and split into pieces; config.json was edited to match.
+Shared under the Apache License 2.0, see LICENSE.

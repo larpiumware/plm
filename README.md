@@ -6,7 +6,7 @@ It chats, writes code, and looks at pictures and files.
 
 ## Try it
 
-Open the website in Chrome or Edge. The first visit downloads about 300 MB.
+Open the website in Chrome or Edge. The first visit downloads about 670 MB.
 
 ## Run it on a Mac (Apple silicon)
 
@@ -20,4 +20,4 @@ More in the [guide](GUIDE.md).
 
 ## Credits
 
-The code is under the MIT License. The model files (`moth3*_adapter/` and `docs/model/`) are under Liquid AI's [license](docs/model/moth3/LICENSE).
+The code is under the MIT License. PLM 3.3's model files are under the [Apache License](licenses/qwen/LICENSE), and the older ones are under Liquid AI's [license](licenses/lfm/LICENSE).
