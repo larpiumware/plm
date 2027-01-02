@@ -1,6 +1,6 @@
 # plm
 
-A small AI by RiggPlop Labs (not an actual company that runs in your browser using WebGPU.
+A small AI by RiggPlop Labs (not an actual company) that runs in your browser using WebGPU.
 
 It chats, writes code, and looks at pictures and files.
 
